@@ -23,6 +23,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # whole history: _plugins/last_modified.rb reads each page's last change from it
+      # _plugins/linkcards.rb shrinks the link cards' pictures with it. Without it the
+      # site is still built, with the pictures as large as the other websites serve them.
+      - name: ImageMagick
+        run: |
+          sudo apt-get update --quiet --quiet \
+            && sudo apt-get install --yes --quiet --quiet --no-install-recommends imagemagick \
+            || echo "::warning::ImageMagick could not be installed; link-card pictures are not made smaller."
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"

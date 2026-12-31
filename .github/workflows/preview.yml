@@ -66,6 +66,13 @@ jobs:
           persist-credentials: false
       # A manual run builds someone else's change with this repository's rights, so it
       # must not write the gem cache that the real site's build reads later.
+      # _plugins/linkcards.rb shrinks the link cards' pictures with it. Without it the
+      # site is still built, with the pictures as large as the other websites serve them.
+      - name: ImageMagick
+        run: |
+          sudo apt-get update --quiet --quiet \
+            && sudo apt-get install --yes --quiet --quiet --no-install-recommends imagemagick \
+            || echo "::warning::ImageMagick could not be installed; link-card pictures are not made smaller."
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
