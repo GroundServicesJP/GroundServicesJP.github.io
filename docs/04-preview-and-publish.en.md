@@ -38,15 +38,20 @@ To correct something later, commit and push to the same branch. The pull request
 
 ## See the preview
 
-GitHub builds every pull request and puts the result at its own address, outside the published site. A comment on the pull request gives you the address:
+GitHub builds every pull request. The built pages are copied to a second repository that exists only to show previews, so nothing appears on the published site before the pull request is merged. A comment on your pull request gives you the address of your preview. You do not have to work it out yourself; open the link in the comment. The address has this form:
 
 ```
-https://groundservicesjp.github.io/<preview>/pr-<number>/
+https://groundservicesjp.github.io/<preview repository>/pr-<number>/
 ```
+
+| Part | Meaning |
+|---|---|
+| `<preview repository>` | the name of the second repository. It is the same for every pull request |
+| `<number>` | the number of your pull request, the one after `#` beside its title. Pull request #12 is shown at `.../pr-12/` |
 
 - It takes a few minutes after each push.
 - A dark grey band at the top of every page says that it is a preview.
-- If your pull request comes from a fork, a maintainer starts the preview. Ask in the pull request if no address appears.
+- If the checks are green but no comment with an address appears, ask a maintainer in the pull request. Either the pull request comes from a fork, in which case a maintainer starts the preview, or previews are not switched on for the repository yet. A green check still tells you that the site builds with your change.
 - The preview is removed after the pull request is merged or closed.
 
 ### What to check
