@@ -20,7 +20,7 @@
 
 1. 最初に一度だけ、リポジトリを取得します。
    ```sh
-   git clone https://github.com/GroundServicesJP/gsjp.github.io.git
+   git clone https://github.com/GroundServicesJP/GroundServicesJP.github.io.git
    ```
    プロジェクトのメンバーでない場合は、先にGitHubでリポジトリをフォークし、自分のフォークをクローンします。
 2. ブランチを作り、ファイルを追加して、プッシュします。

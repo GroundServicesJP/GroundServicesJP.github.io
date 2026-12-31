@@ -20,7 +20,7 @@ Good for a new airport, which is several files and pictures at once.
 
 1. Get the repository, once:
    ```sh
-   git clone https://github.com/GroundServicesJP/gsjp.github.io.git
+   git clone https://github.com/GroundServicesJP/GroundServicesJP.github.io.git
    ```
    If you are not a member of the project, fork the repository on GitHub first and clone your fork.
 2. Make a branch, add your files, and push:
