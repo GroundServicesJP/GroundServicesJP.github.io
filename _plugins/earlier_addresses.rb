@@ -80,14 +80,14 @@ module Gsjp
       { "title" => titles.join(" / "), "description" => texts.join(" "), "image" => cover.to_s }
     end
 
-    # The page's own description, or the fixed sentence of an airport page
-    # (_layouts/default.html does the same for the page itself).
+    # The page's own description, or the fixed sentence of an airport page or of
+    # a list of airports (_layouts/default.html does the same for the page itself).
     def describe(site, lang, page)
       own = page.data["description"].to_s.strip
       return own unless own.empty?
-      return "" unless page.data["layout"] == "airport"
+      return "" unless %w[airport list].include?(page.data["layout"])
 
-      sentence = ((site.data["ui"] || {})[lang] || {})["airport_description"].to_s
+      sentence = ((site.data["ui"] || {})[lang] || {})["#{page.data['layout']}_description"].to_s
       sentence.sub("%TITLE%") { page.data["title"].to_s }
     end
 

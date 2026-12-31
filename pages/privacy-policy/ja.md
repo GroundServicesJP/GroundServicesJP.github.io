@@ -3,6 +3,7 @@ layout: page
 lang: ja
 title: "個人情報保護方針"
 permalink: /ja/privacy-policy/
+description: "当サイトにおける個人情報の取り扱いについての方針。"
 date: 2024-02-23
 ---
 ## 全般

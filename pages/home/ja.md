@@ -3,6 +3,7 @@ layout: home
 lang: ja
 title: "ホーム"
 permalink: /ja/
+description: "GSX Pro向けの日本国内各空港用プロファイルと、グランドハンドリングサービスに関する情報を公開している、GroundServicesJP（GSJP）の情報サイト。"
 date: 2024-02-24
 ---
 GroundServicesJP（GSJP）の情報サイトへようこそ。

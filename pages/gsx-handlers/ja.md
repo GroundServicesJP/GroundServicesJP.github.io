@@ -3,6 +3,7 @@ layout: page
 lang: ja
 title: "GSJP Airport Handlers"
 permalink: /ja/gsx-handlers/
+description: "GSX Pro用のGSJP Airport Handlers：導入ガイド、共有ライブラリの説明、既知の不具合。"
 wide: true
 date: 2026-03-08
 ---

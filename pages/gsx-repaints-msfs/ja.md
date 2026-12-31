@@ -3,6 +3,7 @@ layout: page
 lang: ja
 title: "GSX Repaints (MSFS)"
 permalink: /ja/gsx-repaints-msfs/
+description: "日本のグランドハンドリング／ケータリング業者のGSXリペイント（MSFS）の一覧とダウンロード。"
 date: 2024-04-30
 ---
 私たちGSJPは、日本のグランドハンドリング/ケータリング業者のリペイントを行っています。

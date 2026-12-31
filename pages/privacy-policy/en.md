@@ -3,6 +3,7 @@ layout: page
 lang: en
 title: "Privacy Policy"
 permalink: /en/privacy-policy/
+description: "How this site handles personal information."
 date: 2024-02-23
 ---
 ## General

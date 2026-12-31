@@ -3,6 +3,7 @@ layout: page
 lang: en
 title: "GSX Repaints (MSFS)"
 permalink: /en/gsx-repaints-msfs/
+description: "GSX repaints for Japanese ground handling and catering operators (MSFS), with download links."
 date: 2024-04-30
 ---
 We currently have the following repaints for Japanese catering/ground handling operators. We are currently working to bring more repaints of Japanese operators to you.

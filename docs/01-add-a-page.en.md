@@ -192,7 +192,7 @@ Front matter is the block between the two `---` lines at the top of a file.
 | `major` | airports | optional | `true` or `false` (default) |
 | `cover` | airports | recommended | Picture address starting with `/pages/`. Without it the card is a grey box. Also the picture of link previews on social media |
 | `wide` | pages | optional | `true` = no side column |
-| `description` | any | optional | One or two sentences for search engines and link previews. Without it: airports get a standard sentence with the title, other pages the first words of the text |
+| `description` | any | optional | One or two sentences for search engines and link previews. Without it: airports get a standard sentence with the title, other pages the first words of the text. Write one for every page that is not an airport |
 
 There is no field for the "updated" date; see [The updated date](03-airport-settings.en.md#the-updated-date).
 
