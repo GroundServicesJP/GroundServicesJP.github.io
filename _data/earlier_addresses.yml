@@ -2,6 +2,8 @@
 # The site puts a small page at every earlier address, which sends the visitor on to the
 # present page in their language: /ja/... or /en/... (_plugins/earlier_addresses.rb).
 # When a page moves, add a line with its old address here, so that links to it keep working.
+#
+# Pages. The present page is written without its language: /airports/rjcc/ stands for both.
 
 "/南紀白浜空港-nanki-shirahama-airport-rjbd/": /airports/rjbd/
 "/神戸空港-kobe-airport-rjbe/": /airports/rjbe/
@@ -43,3 +45,41 @@
 "/category/airports-by-region/chugoku-region/": /regions/chugoku/
 "/category/airports-by-region/shikoku-region/": /regions/shikoku/
 "/category/airports-by-region/kyushu-region/": /regions/kyushu/
+
+# Pictures. An earlier address of a cover picture gets a copy of the present cover, so that link
+# previews made earlier, in chat apps and on social media, show their picture again.
+"/wp-content/uploads/2024/04/GSJP_Logo_1920_1080_px_1.png": /assets/img/site/logo.png
+"/wp-content/uploads/2024/09/RJBD-cover.jpg": /pages/airports/rjbd/img/rjbd-cover.jpg
+"/wp-content/uploads/2024/06/RJBE-cover.jpg": /pages/airports/rjbe/img/rjbe-cover.jpg
+"/wp-content/uploads/2024/04/RJCB.jpg": /pages/airports/rjcb/img/rjcb.jpg
+"/wp-content/uploads/2025/08/RJCC-cover.jpg": /pages/airports/rjcc/img/rjcc-cover.jpg
+"/wp-content/uploads/2024/04/RJCK-cover.jpg": /pages/airports/rjck/img/rjck-cover.jpg
+"/wp-content/uploads/2024/04/RJCK.jpg": /pages/airports/rjck/img/rjck-cover.jpg
+"/wp-content/uploads/2024/05/rjcm-cover.jpg": /pages/airports/rjcm/img/rjcm-cover.jpg
+"/wp-content/uploads/2024/05/RJCN-cover.jpg": /pages/airports/rjcn/img/rjcn-cover.jpg
+"/wp-content/uploads/2024/04/RJEB.jpg": /pages/airports/rjeb/img/rjeb.jpg
+"/wp-content/uploads/2024/04/RJEC.jpg": /pages/airports/rjec/img/rjec-cover.jpg
+"/wp-content/uploads/2026/02/RJEC-cover.jpg": /pages/airports/rjec/img/rjec-cover.jpg
+"/wp-content/uploads/2024/04/RJER.jpg": /pages/airports/rjer/img/rjer.jpg
+"/wp-content/uploads/2024/06/RJFF-cover.jpg": /pages/airports/rjff/img/rjff-cover.jpg
+"/wp-content/uploads/2026/03/RJFS-cover.jpg": /pages/airports/rjfs/img/rjfs-cover.jpg
+"/wp-content/uploads/2025/03/RJFT-cover.jpg": /pages/airports/rjft/img/rjft-cover.jpg
+"/wp-content/uploads/2025/04/RJOA-cover-1.jpg": /pages/airports/rjoa/img/rjoa-cover.jpg
+"/wp-content/uploads/2024/05/RJOI-cover.jpg": /pages/airports/rjoi/img/rjoi-cover.jpg
+"/wp-content/uploads/2024/05/RJOO_thumb.jpg": /pages/airports/rjoo/img/rjoo_thumb.jpg
+"/wp-content/uploads/2025/05/RJOS-cover.jpg": /pages/airports/rjos/img/rjos-cover.jpg
+"/wp-content/uploads/2025/05/RJOT-cover.jpg": /pages/airports/rjot/img/rjot-cover.jpg
+"/wp-content/uploads/2024/04/RJSK-cover.jpg": /pages/airports/rjsk/img/rjsk-cover.jpg
+"/wp-content/uploads/2024/04/RJSK.jpg": /pages/airports/rjsk/img/rjsk-cover.jpg
+"/wp-content/uploads/2024/04/RJSR-cover_v2.jpg": /pages/airports/rjsr/img/rjsr-cover_v2.jpg
+"/wp-content/uploads/2024/04/RJSR.jpg": /pages/airports/rjsr/img/rjsr-cover_v2.jpg
+"/wp-content/uploads/2024/09/RJSS-cover.jpg": /pages/airports/rjss/img/rjss-cover.jpg
+"/wp-content/uploads/2024/09/RJSS.jpg": /pages/airports/rjss/img/rjss-cover.jpg
+"/wp-content/uploads/2025/03/RJTH-cover.jpg": /pages/airports/rjth/img/rjth-cover.jpg
+"/wp-content/uploads/2025/03/RJTH.jpg": /pages/airports/rjth/img/rjth-cover.jpg
+"/wp-content/uploads/2024/04/RJTT-cover-revised.jpg": /pages/airports/rjtt/img/rjtt-cover-revised.jpg
+"/wp-content/uploads/2024/04/RJTT-cover.jpg": /pages/airports/rjtt/img/rjtt-cover-revised.jpg
+"/wp-content/uploads/2024/08/ROAH-cover.jpg": /pages/airports/roah/img/roah-cover.jpg
+"/wp-content/uploads/2024/08/ROAH.jpg": /pages/airports/roah/img/roah-cover.jpg
+"/wp-content/uploads/2024/06/ROIG-cover.jpg": /pages/airports/roig/img/roig-cover_v2.jpg
+"/wp-content/uploads/2024/06/ROIG-cover_v2.jpg": /pages/airports/roig/img/roig-cover_v2.jpg
