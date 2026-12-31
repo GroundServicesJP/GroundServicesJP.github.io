@@ -1,28 +1,88 @@
-# Builds the site with Jekyll and publishes it on GitHub Pages.
+# Builds the site with Jekyll and publishes it on GitHub Pages, together with a
+# preview of every open pull request that comes from a branch of this repository:
+#
+#   <site address>/               the site, built from the default branch
+#   <site address>/pr-<number>/   the preview of that pull request
+#
 # Repository setting needed once: Settings > Pages > Source = "GitHub Actions".
+#
+# A Pages site is published as a whole, so every run builds everything again: the
+# site, and the previews of the pull requests that are open at that moment. That is
+# also how a preview goes away: the run that follows the closing of its pull request
+# no longer builds it.
+#
+# A pull request from a fork gets no preview here. Its writer sees the change on the
+# fork's own Pages site, which this same workflow publishes there with a band that
+# says so (docs/04-preview-and-publish.en.md).
+#
+# Safety. A preview is built from files that nobody has reviewed yet, and a build
+# runs the Ruby files in _plugins/. Therefore:
+#   - "pull_request_target" takes this file from the default branch, so a pull
+#     request cannot change what runs here;
+#   - the job "previews" may only read the repository and its list of pull requests.
+#     It hands over plain files, and "deploy" copies nothing but folders named
+#     pr-<number> beside the site;
+#   - no job keeps a gem cache, which a preview build could fill for the site's build;
+#   - the previews are built with the gems of the default branch's Gemfile.
+# A preview is public and has the site's own address. Every page of it carries a band
+# that says what it is, and asks search engines not to list it.
 name: Build and publish
 
 on:
   push:
     branches: [main]
+  pull_request_target:
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# One run at a time, and a waiting run gives way to a newer one; every run publishes
+# the current state of everything, so nothing is lost by that. A pull request from a
+# fork starts a run that does nothing: it gets a group of its own, so that it cannot
+# take the place of a waiting run.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && format('pages-nothing-to-do-{0}', github.run_id) || 'pages' }}
   cancel-in-progress: false
 
+env:
+  MAX_PREVIEWS: 5   # each preview is a full copy of the site, and a Pages site may hold 1 GB
+
 jobs:
-  build:
+  # The address and base path come from the repository's Pages settings, so the same
+  # files work at user.github.io/repo, at a custom domain, and in a fork.
+  address:
+    if: >-
+      github.event_name != 'pull_request_target' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    permissions:
+      pages: read
+    outputs:
+      origin: ${{ steps.https.outputs.origin }}
+      base_path: ${{ steps.pages.outputs.base_path }}
+    steps:
+      - id: pages
+        uses: actions/configure-pages@v5
+      # Pages reports "http://" for a custom domain whose certificate it does not
+      # manage itself (a domain behind a proxy); the site is served over https.
+      - id: https
+        env:
+          ORIGIN: ${{ steps.pages.outputs.origin }}
+        run: echo "origin=https://${ORIGIN#*://}" >> "${GITHUB_OUTPUT}"
+
+  site:
+    needs: address
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.repository.default_branch }}   # its newest commit, whatever started the run
           fetch-depth: 0   # whole history: _plugins/last_modified.rb reads each page's last change from it
+          persist-credentials: false
       # _plugins/linkcards.rb shrinks the link cards' pictures with it. Without it the
       # site is still built, with the pictures as large as the other websites serve them.
       - name: ImageMagick
@@ -33,40 +93,165 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
-          bundler-cache: true
-      - id: pages
-        uses: actions/configure-pages@v5
-      # The address and base path come from the repository's Pages settings, so the
-      # same files work at user.github.io/repo and at a custom domain.
+      - run: bundle install --jobs 4
       - name: Site address
         env:
-          ORIGIN: ${{ steps.pages.outputs.origin }}
+          ORIGIN: ${{ needs.address.outputs.origin }}
+          FORK: ${{ github.event.repository.fork }}
         run: |
-          # Pages reports "http://" for a custom domain whose certificate it does not
-          # manage itself (a domain behind a proxy); the site is served over https.
-          ORIGIN="https://${ORIGIN#*://}"
           echo "url: \"${ORIGIN}\"" > _config.address.yml
           # Search engines are to list the site under its own domain only: while it is
           # served from a github.io address, every page asks them not to list it.
           case "${ORIGIN}" in
             *.github.io) echo "noindex: true" >> _config.address.yml ;;
           esac
+          # A fork's site is its writer's preview.
+          if [ "${FORK}" = "true" ]; then
+            echo 'preview: "Preview in a fork"' >> _config.address.yml
+          fi
       - name: Build
         env:
           JEKYLL_ENV: production
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          BASE_PATH: ${{ needs.address.outputs.base_path }}
         run: |
           bundle exec jekyll build \
             --config _config.yml,_config.address.yml \
             --baseurl "${BASE_PATH}"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _site
+          if-no-files-found: error
+          retention-days: 1
+
+  previews:
+    needs: address
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      # _plugins/linkcards.rb shrinks the link cards' pictures with it. Without it the
+      # site is still built, with the pictures as large as the other websites serve them.
+      - name: ImageMagick
+        run: |
+          sudo apt-get update --quiet --quiet \
+            && sudo apt-get install --yes --quiet --quiet --no-install-recommends imagemagick \
+            || echo "::warning::ImageMagick could not be installed; link-card pictures are not made smaller."
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - run: bundle install --jobs 4
+      - name: Pull requests to preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # open, from a branch of this repository, the most recently changed first
+          gh pr list --repo "${GITHUB_REPOSITORY}" --state open --limit 100 \
+            --json number,isCrossRepository,updatedAt \
+            --jq "[.[] | select(.isCrossRepository | not)] | sort_by(.updatedAt) | reverse | .[:${MAX_PREVIEWS}] | .[].number" \
+            > "${RUNNER_TEMP}/numbers.txt"
+          cat "${RUNNER_TEMP}/numbers.txt"
+      # This step runs the pull requests' own files, so it is given no token.
+      - name: Build the previews
+        env:
+          JEKYLL_ENV: production
+          ORIGIN: ${{ needs.address.outputs.origin }}
+          BASE_PATH: ${{ needs.address.outputs.base_path }}
+        run: |
+          out="${RUNNER_TEMP}/previews"
+          mkdir -p "${out}"
+          : > "${out}/built.txt"
+          export BUNDLE_GEMFILE="${GITHUB_WORKSPACE}/Gemfile"
+          while read -r number <&3; do
+            case "${number}" in
+              ''|*[!0-9]*) continue ;;
+            esac
+            tree="${RUNNER_TEMP}/tree-${number}"
+            address="${RUNNER_TEMP}/address-${number}.yml"
+            {
+              echo "url: \"${ORIGIN}\""
+              echo "preview: \"Preview of pull request #${number}\""
+            } > "${address}"
+            if git fetch --quiet origin "+refs/pull/${number}/head:refs/remotes/pull/${number}" \
+               && git worktree add --quiet --detach "${tree}" "refs/remotes/pull/${number}" \
+               && ( cd "${tree}" && bundle exec jekyll build \
+                      --destination "${out}/pr-${number}" \
+                      --config "_config.yml,${address}" \
+                      --baseurl "${BASE_PATH}/pr-${number}" ); then
+              echo "${number}" >> "${out}/built.txt"
+            else
+              rm -rf "${out}/pr-${number}"
+              echo "::warning::The preview of pull request #${number} could not be built."
+            fi
+          done 3< "${RUNNER_TEMP}/numbers.txt"
+          find "${out}" -type l -delete
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: ${{ runner.temp }}/previews
+          retention-days: 1
 
   deploy:
-    needs: build
+    needs: [site, previews]
+    # the site is published even if the previews could not be built
+    if: ${{ !cancelled() && needs.site.result == 'success' }}
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      pull-requests: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: previews
+          path: previews
+      - name: Put the previews beside the site
+        id: previews
+        run: |
+          numbers=""
+          for dir in previews/pr-*/; do
+            [ -d "${dir}" ] || continue
+            name="$(basename "${dir}")"
+            [[ "${name}" =~ ^pr-[0-9]+$ ]] || continue
+            rm -rf "site/${name}"
+            mv "${dir}" "site/${name}"
+            numbers="${numbers} ${name#pr-}"
+          done
+          find site -type l -delete
+          echo "numbers=${numbers# }" >> "${GITHUB_OUTPUT}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4
+      # one comment for each pull request, the first time its preview is published
+      - name: Tell the pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBERS: ${{ steps.previews.outputs.numbers }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for number in ${NUMBERS}; do
+            link="${PAGE_URL%/}/pr-${number}/"
+            echo "Preview of pull request #${number}: ${link}" >> "${GITHUB_STEP_SUMMARY}"
+            told="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${number}/comments" --paginate \
+              --jq '.[] | select(.user.login == "github-actions[bot]") | .id')" || continue
+            [ -z "${told}" ] || continue
+            gh pr comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "Preview of this pull request: ${link}
+
+          It is built again after every push to the pull request, which takes a few minutes, and it is removed when the pull request is merged or closed." || true
+          done

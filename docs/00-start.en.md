@@ -43,6 +43,6 @@ The rest of the repository (design, menus, build settings) is the site itself. Y
 ## The work in four steps
 
 1. Write or change the files of your page: [Add a page](01-add-a-page.en.md), [Special items](02-special-items.en.md), [Airport settings](03-airport-settings.en.md).
-2. Send them as a pull request: [Send your change](04-preview-and-publish.en.md#send-your-change).
-3. Look at the preview that GitHub makes for your pull request: [See the preview](04-preview-and-publish.en.md#see-the-preview).
+2. Send them as a pull request: [Send your change](04-preview-and-publish.en.md#send-your-change). If you are not a member of the project, you start with your own copy of the repository, a fork.
+3. Look at the preview that GitHub builds from your change: [See the preview](04-preview-and-publish.en.md#see-the-preview).
 4. A maintainer reviews and merges it. The site is published a few minutes later.

@@ -1,0 +1,39 @@
+# Checks that the site can be built from a pull request's files, whether the pull
+# request comes from a branch of this repository or from a fork. It publishes nothing:
+# the previews are made by pages.yml.
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0              # _plugins/last_modified.rb reads the history
+          persist-credentials: false
+      # _plugins/linkcards.rb shrinks the link cards' pictures with it. Without it the
+      # site is still built, with the pictures as large as the other websites serve them.
+      - name: ImageMagick
+        run: |
+          sudo apt-get update --quiet --quiet \
+            && sudo apt-get install --yes --quiet --quiet --no-install-recommends imagemagick \
+            || echo "::warning::ImageMagick could not be installed; link-card pictures are not made smaller."
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Build
+        env:
+          JEKYLL_ENV: production
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: bundle exec jekyll build --baseurl "/pr-${NUMBER}"

@@ -42,6 +42,6 @@ pages/
 ## <a id="the-work-in-four-steps"></a>作業の流れ（4ステップ）
 
 1. ページのファイルを書く、または変更します：[ページを追加する](01-add-a-page.ja.md)、[特殊な要素](02-special-items.ja.md)、[空港の設定](03-airport-settings.ja.md)。
-2. プルリクエストとして送ります：[変更を送る](04-preview-and-publish.ja.md#send-your-change)。
-3. GitHubがプルリクエストごとに作るプレビューを確認します：[プレビューを見る](04-preview-and-publish.ja.md#see-the-preview)。
+2. プルリクエストとして送ります：[変更を送る](04-preview-and-publish.ja.md#send-your-change)。プロジェクトのメンバーでない場合は、自分用のリポジトリのコピー（フォーク）を作るところから始めます。
+3. 変更からGitHubがビルドするプレビューを確認します：[プレビューを見る](04-preview-and-publish.ja.md#see-the-preview)。
 4. メンテナーがレビューしてマージします。数分後にサイトに公開されます。

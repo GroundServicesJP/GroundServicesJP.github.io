@@ -2,16 +2,96 @@
 
 After this file you can send your change for review, see it as a real page before it is published, and know what happens next.
 
-Nobody changes the published site directly. You send a change as a pull request. GitHub builds a preview of it. A maintainer reviews it and merges it, and the site is published automatically.
+Nobody changes the published site directly. You send a change as a pull request and look at a preview of it. A maintainer reviews it and merges it, and the site is published automatically.
 
 ## Send your change
+
+Where you work depends on whether you are a member of the project, that is, whether you may push to its repository.
+
+| You are | You work | Your preview is |
+|---|---|---|
+| not a member | in your own copy of the repository, a fork: [Work in a fork](#work-in-a-fork) | your fork's own site |
+| a member | on a branch of the project's repository: [Work on a branch](#work-on-a-branch) | under the site's address, at `/pr-<number>/` |
+
+## Work in a fork
+
+For everyone who is not a member. A fork is your own copy of the repository on GitHub. You may change it freely, and it builds its own copy of the site: that copy is your preview.
+
+### Set up your fork
+
+You do this once.
+
+1. Open <https://github.com/GroundServicesJP/GroundServicesJP.github.io> and choose **Fork**. Keep the repository name and choose **Create fork**.
+2. In your fork, open the **Actions** tab. GitHub does not build anything in a new fork until you allow it: choose **I understand my workflows, go ahead and enable them**.
+3. In your fork, open **Settings > Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+4. Open the **Actions** tab again, choose **Build and publish** in the list on the left, then **Run workflow**. This builds your fork's site for the first time.
+
+After a few minutes your copy of the site is at this address, with your GitHub user name in it:
+
+```
+https://<your user name>.github.io/GroundServicesJP.github.io/
+```
+
+For the user name `example` it is `https://example.github.io/GroundServicesJP.github.io/`. **Settings > Pages** of your fork shows the address too.
+
+### Make your change
+
+Work on the `main` branch of your fork. Your fork's site is built from that branch.
+
+**In the browser.** Open the file in your fork, not in the project's repository, and choose the pencil button (**Edit this file**). Make the change, choose **Commit changes...** and keep **Commit directly to the `main` branch**. To add files, such as pictures, open the folder and choose **Add file > Upload files**.
+
+**With git.** Good for a new airport, which is several files and pictures at once.
+
+```sh
+git clone https://github.com/<your user name>/GroundServicesJP.github.io.git
+cd GroundServicesJP.github.io
+```
+
+Add and change the files, then:
+
+```sh
+git status
+git add -A
+git commit -m "Add Example Airport (RJXX)"
+git push
+```
+
+Read the `git status` list before `git add -A`, so that you do not add files by accident.
+
+Every push to `main` of your fork builds your fork's site again. The **Actions** tab of your fork shows the progress. When the run has a green mark, look at your pages on your fork's site: [See the preview](#see-the-preview).
+
+### Open the pull request
+
+When the preview looks right, open your fork on GitHub and choose **Contribute > Open pull request**. In the description, give the address of your page on your fork's site, so that the reviewer can open it.
+
+To correct something later, commit to `main` of your fork again. The pull request and your fork's site both follow.
+
+On your first pull request, the check may wait until a maintainer allows it to run.
+
+### Before your next change
+
+Wait until your pull request is merged or closed. Your change is then in the project's repository as one new commit, and your fork has to catch up:
+
+1. Open your fork on GitHub and choose **Sync fork**.
+2. If GitHub offers **Discard commits**, choose it. Those commits are the change that was merged, so nothing is lost. Otherwise choose **Update branch**.
+3. If you work with git, bring your computer's copy in line as well. This removes changes there that you have not pushed:
+   ```sh
+   git fetch origin
+   git reset --hard origin/main
+   ```
+
+Do this before every new change, so that you start from the current site.
+
+## Work on a branch
+
+For members of the project.
 
 ### In the browser
 
 Good for a small change to an existing page.
 
 1. Open the file on GitHub and choose the pencil button (**Edit this file**).
-2. Make the change and choose **Commit changes...**. GitHub offers to put the change on a new branch (or in your own fork, if you are not a member of the project) and to open a pull request. Accept both.
+2. Make the change and choose **Commit changes...**. GitHub offers to put the change on a new branch and to open a pull request. Accept both.
 3. To add files, such as pictures, open the folder on the same branch and choose **Add file > Upload files**.
 
 ### With git
@@ -22,7 +102,6 @@ Good for a new airport, which is several files and pictures at once.
    ```sh
    git clone https://github.com/GroundServicesJP/GroundServicesJP.github.io.git
    ```
-   If you are not a member of the project, fork the repository on GitHub first and clone your fork.
 2. Make a branch, add your files, and push:
    ```sh
    git switch -c add-rjxx
@@ -38,20 +117,27 @@ To correct something later, commit and push to the same branch. The pull request
 
 ## See the preview
 
-GitHub builds every pull request. The built pages are copied to a second repository that exists only to show previews, so nothing appears on the published site before the pull request is merged. A comment on your pull request gives you the address of your preview. You do not have to work it out yourself; open the link in the comment. The address has this form:
+A dark grey band at the top of every page tells you that you are looking at a preview and not at the published site.
+
+**If you work in a fork**, the preview is your fork's site:
 
 ```
-https://groundservicesjp.github.io/<preview repository>/pr-<number>/
+https://<your user name>.github.io/GroundServicesJP.github.io/
 ```
 
-| Part | Meaning |
-|---|---|
-| `<preview repository>` | the name of the second repository. It is the same for every pull request |
-| `<number>` | the number of your pull request, the one after `#` beside its title. Pull request #12 is shown at `.../pr-12/` |
+- It shows the `main` branch of your fork and is built again after every push. That takes a few minutes.
+- If it does not change, open the **Actions** tab of your fork. A red mark means that the site could not be built: see [If a check fails](#if-a-check-fails). If no run is listed, a step of [Set up your fork](#set-up-your-fork) is missing.
 
-- It takes a few minutes after each push.
-- A dark grey band at the top of every page says that it is a preview.
-- If the checks are green but no comment with an address appears, ask a maintainer in the pull request. Either the pull request comes from a fork, in which case a maintainer starts the preview, or previews are not switched on for the repository yet. A green check still tells you that the site builds with your change.
+**If you work on a branch**, GitHub builds a preview of your pull request and puts a comment with its address on the pull request. The address is the site's address followed by `pr-` and the number of the pull request, the one after `#` beside its title. Pull request #12 is shown here:
+
+```
+https://gsjp.info/pr-12/
+```
+
+- It is built again after every push to the pull request. That takes a few minutes.
+- Anyone who knows the address can open it, so do not push anything that must stay private.
+- If no comment appears, look at the checks on the pull request. A red mark means that the site could not be built: see [If a check fails](#if-a-check-fails).
+- Only the five pull requests that were changed last have a preview.
 - The preview is removed after the pull request is merged or closed.
 
 ### What to check
@@ -71,7 +157,7 @@ https://groundservicesjp.github.io/<preview repository>/pr-<number>/
 
 ## If a check fails
 
-A red mark on the pull request means that the site could not be built from your files. Choose **Details** beside the failed check and read the end of the step "Build": it names the file.
+A red mark means that the site could not be built from your files. On a pull request, choose **Details** beside the failed check. In the **Actions** tab of a fork, open the run with the red mark and then the job with the red mark. In both places, read the end of the step "Build": it names the file.
 
 Likely causes:
 
@@ -85,5 +171,6 @@ Correct the file and push again. If you cannot find the cause, say so in the pul
 
 - New pictures were not added to the commit.
 - Only `ja.md` or only `en.md` was changed.
-- Pushing to `main`: it is refused. Push a branch and open a pull request.
+- Pushing to `main` of the project's repository: it is refused. Push a branch and open a pull request.
+- In a fork, editing the file in the project's repository instead of your fork, or on another branch than `main`: your fork's site does not show such a change.
 - Looking at the published site instead of the preview address: your change is not there until it is merged.
