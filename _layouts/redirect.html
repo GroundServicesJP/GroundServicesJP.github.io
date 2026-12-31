@@ -4,8 +4,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{%- comment %} The start page and previews are not for search engines. An earlier address is: they are to pass it on to the present page. {% endcomment %}
+{%- if page.earlier != true or site.noindex or site.preview %}
 <meta name="robots" content="noindex">
+{%- endif %}
 <title>{{ site.title }}</title>
+{%- if page.earlier %}
+{%- comment %} An earlier address of a page (_plugins/earlier_addresses.rb): programs that follow links without running scripts are sent on as well. {% endcomment %}
+<link rel="canonical" href="{{ '/ja' | append: target | absolute_url }}">
+<noscript><meta http-equiv="refresh" content="0; url={{ '/ja' | append: target | relative_url }}"></noscript>
+{%- endif %}
 <script>
 (function () {
   var base = {{ site.baseurl | default: "" | jsonify }};

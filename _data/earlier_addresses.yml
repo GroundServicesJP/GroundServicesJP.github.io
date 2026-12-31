@@ -1,0 +1,45 @@
+# Addresses that pages had earlier, each with the present page it belongs to.
+# The site puts a small page at every earlier address, which sends the visitor on to the
+# present page in their language: /ja/... or /en/... (_plugins/earlier_addresses.rb).
+# When a page moves, add a line with its old address here, so that links to it keep working.
+
+"/南紀白浜空港-nanki-shirahama-airport-rjbd/": /airports/rjbd/
+"/神戸空港-kobe-airport-rjbe/": /airports/rjbe/
+"/帯広空港-obihiro-airport-rjcb/": /airports/rjcb/
+"/新千歳空港-new-chitose-airport-rjcc/": /airports/rjcc/
+"/釧路-kushiro-rjck/": /airports/rjck/
+"/女満別空港-memanbetsu-airport-rjcm/": /airports/rjcm/
+"/中標津空港-nakashibetsu-airport-rjcn/": /airports/rjcn/
+"/紋別-monbetsu-rjeb/": /airports/rjeb/
+"/旭川空港-asahikawa-airport-rjec/": /airports/rjec/
+"/利尻-rishi-rjer/": /airports/rjer/
+"/福岡空港-fukuoka-airport-rjff/": /airports/rjff/
+"/佐賀空港-saga-airport-rjfs/": /airports/rjfs/
+"/熊本空港-kumamoto-airport-rjft/": /airports/rjft/
+"/広島空港-hiroshima-airport-rjoa/": /airports/rjoa/
+"/岩国錦帯橋空港-iwakuni-kintaikyo-airport-rjoi/": /airports/rjoi/
+"/大阪国際空港-osaka-itami-intl-airport-rjoo/": /airports/rjoo/
+"/徳島阿波おどり空港-tokushima-awaodori-airport-rjos/": /airports/rjos/
+"/高松空港-takamatsu-airport-rjot/": /airports/rjot/
+"/秋田-akita-rjsk/": /airports/rjsk/
+"/大館能代空港-odate-noshiro-airport-rjsr/": /airports/rjsr/
+"/仙台空港-sendai-airport-rjss/": /airports/rjss/
+"/八丈島空港-hachijojima-airport-rjth/": /airports/rjth/
+"/rjtt-東京国際-tokyo-haneda-intl/": /airports/rjtt/
+"/那覇空港-naha-airport-roah/": /airports/roah/
+"/石垣空港-ishigaki-airport-roig/": /airports/roig/
+"/gsx-handlers/": /gsx-handlers/
+"/gsjp-sns-x-discord/": /gsjp-sns-x-discord/
+"/gsx-repaints-msfs/": /gsx-repaints-msfs/
+"/免責事項-disclaimer/": /disclaimer/
+"/privacy-policy/": /privacy-policy/
+"/category/major-airports/": /major-airports/
+"/category/airports-by-region/": /airports/
+"/category/airports-by-region/hokkaido-region/": /regions/hokkaido/
+"/category/airports-by-region/tohoku-region/": /regions/tohoku/
+"/category/airports-by-region/kanto-region/": /regions/kanto/
+"/category/airports-by-region/chubu-region/": /regions/chubu/
+"/category/airports-by-region/kinki-region/": /regions/kinki/
+"/category/airports-by-region/chugoku-region/": /regions/chugoku/
+"/category/airports-by-region/shikoku-region/": /regions/shikoku/
+"/category/airports-by-region/kyushu-region/": /regions/kyushu/
