@@ -1,10 +1,13 @@
 # Checks that the site can be built from a pull request's files, whether the pull
-# request comes from a branch of this repository or from a fork. It publishes nothing:
-# the previews are made by pages.yml.
+# request comes from a branch of this repository or from a fork, and keeps the built
+# pages. It has no rights and publishes nothing. When it has ended, pages.yml runs
+# and shows the built pages of this repository's own pull requests at
+# <site address>/pr-<number>/.
 name: Check
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 permissions:
   contents: read
@@ -15,7 +18,11 @@ concurrency:
 
 jobs:
   build:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,8 +39,38 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
+      # the site's address, for the links in the preview; the check works without it
+      - id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
       - name: Build
         env:
           JEKYLL_ENV: production
           NUMBER: ${{ github.event.pull_request.number }}
-        run: bundle exec jekyll build --baseurl "/pr-${NUMBER}"
+          ORIGIN: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          {
+            if [ -n "${ORIGIN}" ]; then
+              echo "url: \"https://${ORIGIN#*://}\""
+            fi
+            echo "preview: \"Preview of pull request #${NUMBER}\""
+          } > _config.preview.yml
+          bundle exec jekyll build \
+            --config _config.yml,_config.preview.yml \
+            --baseurl "${BASE_PATH}/pr-${NUMBER}"
+      # the built pages, which pages.yml publishes as the preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ github.event.pull_request.number }}
+          path: _site
+          if-no-files-found: error
+          retention-days: 90
+
+  # A pull request that is closed without being merged has nothing to check. The run
+  # only has to end well, so that pages.yml publishes again and the preview goes away.
+  closed:
+    if: github.event.action == 'closed' && !github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "The pull request was closed."
