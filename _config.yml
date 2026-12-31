@@ -13,6 +13,11 @@ kramdown:
   smart_quotes: ["apos", "apos", "quot", "quot"]     # quotes stay as typed
   typographic_symbols: {hellip: "...", mdash: "---", ndash: "--", laquo: "<<", raquo: ">>", laquo_space: "<< ", raquo_space: " >>"}
 
+# Link cards: a build takes the cards that the published site already shows, and
+# asks the other websites only for new and old ones (_plugins/linkcards.rb).
+linkcards:
+  published: "https://groundservicesjp.github.io"
+
 # Content lives in one folder per airport / page, with both languages inside:
 #   pages/airports/rjcc/ja.md -> /ja/airports/rjcc/    pages/airports/rjcc/en.md -> /en/airports/rjcc/
 # (_plugins/page_addresses.rb; the other pages, in pages/<name>/, state their address in their front matter)

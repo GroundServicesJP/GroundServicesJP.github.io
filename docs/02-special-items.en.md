@@ -198,7 +198,7 @@ Give only the address. Title, description and picture are filled in automaticall
 | A page of this site (starts with `/`) | that page's title and cover picture. Use `/ja/...` in `ja.md`, `/en/...` in `en.md` |
 | Another website | title, description and picture read from that page, plus its domain; opens in a new tab |
 
-The site reads the other website by itself when it is built; you write and save nothing for it. If a card shows only the address in the [preview](04-preview-and-publish.en.md#see-the-preview), that website could not be read: check the address.
+The site reads the other website by itself when it is built; you write and save nothing for it. After that it keeps the card for some weeks before it reads the website again, so a new title or picture over there shows up late. If a card shows only the address in the [preview](04-preview-and-publish.en.md#see-the-preview), that website could not be read: check the address. If the address is right, the website did not answer this time, and the card is tried again with every build.
 
 To correct one card only, add any of these:
 

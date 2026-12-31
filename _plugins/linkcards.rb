@@ -15,14 +15,27 @@
 #     og:description and og:image, the same data chat apps use for link
 #     previews) and saves a small copy of the picture to assets/img/cards/.
 #
-# The site's own build does this for every card, every time: what was read is
-# not kept in the repository (.gitignore lists _data/linkcards.yml and
-# assets/img/cards/). On a writer's or maintainer's own machine the results stay
-# in those two places between builds, so a card is read only once there; delete
-# an entry of _data/linkcards.yml to have that card read again.
+# The other websites are asked rarely. What a build has read is published with
+# the site, as assets/linkcards.json beside the pictures, and every later build -
+# on GitHub, in a fork, on a writer's machine - takes its cards from the
+# published site (_config.yml, "linkcards: published:"). A card is read from its
+# own website again after REFRESH days and a few more, a different number for
+# every card, so that one website is not asked for all its pages at once.
 #
-# Nothing here can stop a build: a page that cannot be read gives a card with
-# the address as its title and no picture, and is tried again on the next build.
+# Nothing of this is kept in the repository (.gitignore lists
+# _data/linkcards.yml and assets/img/cards/). On a writer's or maintainer's own
+# machine the cards stay in those two places between builds; delete an entry of
+# _data/linkcards.yml to have that card taken again.
+#
+# A website that protects itself against many requests answers with a waiting
+# page ("One moment, please...") in place of the real one. Such an answer is
+# never taken for a card. The plugin waits between two requests to the same
+# website; when a website refuses, it tries once more and then leaves that
+# website alone for the rest of the build.
+#
+# Nothing here can stop a build: a card that cannot be read keeps what the
+# published site shows for it. If that is nothing, the card has the address as
+# its title and no picture, and is tried again on the next build.
 #
 # To set a card's text or picture by hand, write title="...", desc="..." or
 # image="/path/to/picture" on the include.
@@ -33,6 +46,7 @@
 require "cgi"
 require "date"
 require "digest"
+require "json"
 require "net/http"
 require "open3"
 require "uri"
@@ -46,6 +60,12 @@ module Gsjp
     MAX_PAGE = 3_000_000
     MAX_IMAGE = 3_000_000
     WIDTH = 320 # of the saved picture: twice the 160 px a card shows, for sharp screens
+    LIST = "assets/linkcards.json" # the cards of a built site, for the builds after it
+    REFRESH = 14 # days before a card is read from its own website again (up to twice that)
+    PAUSE = 1.5 # seconds between two requests to the same website
+    RETRY_AFTER = 6 # seconds before the second try at a website that refused
+    # how the waiting pages for automatic visitors are titled
+    WAITING = /\A\W*(?:one moment|just a moment|please wait|attention required|access denied|checking your browser|verifying you are human|are you a robot|security check|too many requests|403 forbidden|429 too many|503 service)/i
     HEADER = <<~TEXT
       # Titles, descriptions and pictures of the link cards ({% include linkcard.html url="..." %}),
       # as _plugins/linkcards.rb read them on this machine. Not kept in the repository: delete
@@ -61,15 +81,20 @@ module Gsjp
 
         cards = (site.data["linkcards"] ||= {})
         entry = cards[url]
+        (@used ||= {})[url] = true
         @tried ||= {}
         if (entry.nil? || !entry["checked"]) && fetch?(site) && !@tried[url]
           @tried[url] = true
-          found = fetch(site, url)
-          # what the entry already says wins over what the page says; a page that
+          # the published site's card while it is recent; else the page itself, and
+          # the published card again if the page cannot be read
+          known = published(site, url)
+          found = known && recent?(url, known) ? known : (fetch(site, url) || known)
+          # what the entry already says wins over what was found; a page that
           # cannot be read is asked again next time unless a title is known
           if found || (entry && !entry["title"].to_s.empty?)
             entry = (found || {}).merge(entry || {}) { |_key, fresh, kept| kept.to_s.empty? ? fresh : kept }
-            entry["checked"] = Date.today.to_s
+            # a card taken from the published site keeps the day it was read
+            entry["checked"] = (found && found["checked"]) || Date.today.to_s
             cards[url] = entry
             @dirty = true
           end
@@ -81,6 +106,7 @@ module Gsjp
 
       # Called after the site is written: keep what was learned in this build.
       def save(site)
+        publish_list(site)
         return unless @dirty
 
         @dirty = false
@@ -115,14 +141,114 @@ module Gsjp
         out
       end
 
+      # The cards of the published site, {address => {"title", "desc", "image", "checked"}}.
+      def published_list(site)
+        return @list if @list
+
+        @list = {}
+        @base = (site.config["linkcards"] || {})["published"].to_s.sub(%r{/+\z}, "")
+        return @list if @base.empty?
+
+        @own = URI.parse(@base).host
+        body, = get("#{@base}/#{LIST}", MAX_PAGE)
+        data = body && JSON.parse(body.force_encoding(Encoding::UTF_8))
+        @list = data if data.is_a?(Hash)
+        Jekyll.logger.info "Link cards:", "#{@base} has #{@list.size} cards to take"
+        @list
+      rescue StandardError
+        @list = {}
+      end
+
+      # What the published site shows for this address, its picture copied from
+      # there; nil when it shows nothing that can be used.
+      def published(site, url)
+        entry = published_list(site)[url]
+        return nil unless entry.is_a?(Hash)
+
+        title = clean(entry["title"], 200)
+        return nil if title.empty? || title =~ WAITING
+
+        out = { "title" => title, "checked" => Date.iso8601(entry["checked"].to_s).to_s }
+        out["desc"] = clean(entry["desc"], 160) unless entry["desc"].to_s.strip.empty?
+        image = entry["image"].to_s
+        unless image.empty?
+          name = File.basename(image)
+          return nil unless image == "/#{IMAGE_DIR}/#{name}" &&
+                            name =~ /\A#{Digest::SHA1.hexdigest(url)[0, 16]}\.(jpg|png|gif|webp)\z/
+
+          file = File.join(site.source, IMAGE_DIR, name)
+          unless File.file?(file)
+            data, = get("#{@base}#{image}", MAX_IMAGE)
+            return nil unless data && kind(data)
+
+            FileUtils.mkdir_p(File.dirname(file))
+            File.binwrite(file, data)
+          end
+          publish_image(site, name)
+          out["image"] = image
+        end
+        out
+      rescue StandardError
+        nil
+      end
+
+      def recent?(url, entry)
+        age = (Date.today - Date.iso8601(entry["checked"])).to_i
+        age >= 0 && age < REFRESH + Digest::SHA1.hexdigest(url)[0, 4].to_i(16) % REFRESH
+      end
+
+      # Written into the built site: the cards this build shows, for the builds after it.
+      def publish_list(site)
+        cards = site.data["linkcards"] || {}
+        list = (@used || {}).keys.sort.each_with_object({}) do |url, memo|
+          entry = cards[url]
+          next unless entry && !entry["checked"].to_s.empty? && !entry["title"].to_s.empty?
+
+          memo[url] = %w[title desc image checked].each_with_object({}) do |key, kept|
+            kept[key] = entry[key].to_s unless entry[key].to_s.empty?
+          end
+          image = memo[url]["image"]
+          memo[url].delete("image") unless image && File.file?(File.join(site.source, image))
+        end
+        return if list.empty?
+
+        path = File.join(site.dest, LIST)
+        FileUtils.mkdir_p(File.dirname(path))
+        File.write(path, JSON.pretty_generate(list), mode: "wb")
+      rescue StandardError => e
+        Jekyll.logger.warn "Link cards:", "#{LIST} not written: #{e.class}: #{e.message}"
+      end
+
       # {"title", "desc", "image"} read from the page, or nil when it cannot be read.
+      # A website that refuses is asked once more, then not again in this build.
       def fetch(site, url)
-        Jekyll.logger.info "Link cards:", "reading #{url}"
-        body, type, final = get(url, MAX_PAGE)
-        unless body && type.include?("html")
-          Jekyll.logger.warn "Link cards:", "could not read #{url}; the card shows the address only"
+        host = begin
+          URI.parse(url).host.to_s
+        rescue URI::InvalidURIError
+          ""
+        end
+        @resting ||= {}
+        if @resting[host]
+          Jekyll.logger.warn "Link cards:", "not asked, #{host} refused before: #{url}"
           return nil
         end
+        Jekyll.logger.info "Link cards:", "reading #{url}"
+        @refused = false
+        out = read(site, url)
+        if out.nil? && @refused
+          sleep RETRY_AFTER
+          @refused = false
+          out = read(site, url)
+          @resting[host] = true if out.nil? && @refused
+        end
+        Jekyll.logger.warn "Link cards:", "could not read #{url}#{' (the website refused)' if @refused}" if out.nil?
+        out
+      end
+
+      def read(site, url)
+        body, type, final = get(url, MAX_PAGE)
+        return nil unless body && type.include?("html")
+
         html = to_utf8(body, type)
         meta = {}
         html.scan(/<meta\b[^>]*>/im) do |tag|
@@ -132,6 +258,10 @@ module Gsjp
           meta[key] ||= attrs["content"] unless key.empty? || attrs["content"].to_s.strip.empty?
         end
         title = meta["og:title"] || meta["twitter:title"] || html[%r{<title[^>]*>(.*?)</title>}im, 1]
+        if clean(title, 200) =~ WAITING # a waiting page for automatic visitors, not the page itself
+          @refused = true
+          return nil
+        end
         desc = meta["og:description"] || meta["description"] || meta["twitter:description"]
         out = {}
         out["title"] = clean(title, 200) if title
@@ -151,12 +281,7 @@ module Gsjp
         data, = get(image_url, MAX_IMAGE)
         return nil unless data
 
-        data.force_encoding(Encoding::BINARY)
-        ext = if data.start_with?("\xFF\xD8\xFF".b) then "jpg"
-              elsif data.start_with?("\x89PNG".b) then "png"
-              elsif data.start_with?("GIF8".b) then "gif"
-              elsif data[0, 4] == "RIFF".b && data[8, 4] == "WEBP".b then "webp"
-              end
+        ext = kind(data)
         return nil unless ext
 
         name = "#{Digest::SHA1.hexdigest(url)[0, 16]}.#{ext}"
@@ -164,12 +289,27 @@ module Gsjp
         FileUtils.mkdir_p(dir)
         File.binwrite(File.join(dir, name), data)
         name = shrink(dir, name)
-        unless site.static_files.any? { |f| f.relative_path == "/#{IMAGE_DIR}/#{name}" }
-          site.static_files << Jekyll::StaticFile.new(site, site.source, "/#{IMAGE_DIR}", name)
-        end
+        publish_image(site, name)
         "/#{IMAGE_DIR}/#{name}"
       rescue StandardError
         nil
+      end
+
+      # "jpg", "png", "gif" or "webp" by the first bytes; nil for anything else.
+      def kind(data)
+        data.force_encoding(Encoding::BINARY)
+        if data.start_with?("\xFF\xD8\xFF".b) then "jpg"
+        elsif data.start_with?("\x89PNG".b) then "png"
+        elsif data.start_with?("GIF8".b) then "gif"
+        elsif data[0, 4] == "RIFF".b && data[8, 4] == "WEBP".b then "webp"
+        end
+      end
+
+      # A picture saved during the build is not in Jekyll's list of files yet.
+      def publish_image(site, name)
+        return if site.static_files.any? { |f| f.relative_path == "/#{IMAGE_DIR}/#{name}" }
+
+        site.static_files << Jekyll::StaticFile.new(site, site.source, "/#{IMAGE_DIR}", name)
       end
 
       # A card shows its picture 160 px wide, a preview picture is usually 1200 px:
@@ -235,6 +375,7 @@ module Gsjp
         uri = URI.parse(url)
         return nil unless uri.is_a?(URI::HTTP) && uri.host
 
+        pause(uri.host)
         Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https",
                                             open_timeout: 8, read_timeout: 15) do |http|
           request = Net::HTTP::Get.new(uri)
@@ -255,6 +396,7 @@ module Gsjp
               end
               return [body, response["content-type"].to_s.downcase, url]
             else
+              @refused = true if %w[403 429 503].include?(response.code)
               return nil
             end
           end
@@ -262,6 +404,15 @@ module Gsjp
         nil
       rescue StandardError
         nil
+      end
+
+      # Not more than one request in PAUSE seconds to a website (the published site
+      # itself is not made to wait).
+      def pause(host)
+        @asked ||= {}
+        wait = @asked[host] && host != @own ? PAUSE - (Time.now - @asked[host]) : 0
+        sleep(wait) if wait.positive?
+        @asked[host] = Time.now
       end
 
       def to_utf8(body, type)
