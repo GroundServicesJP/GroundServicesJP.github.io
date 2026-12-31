@@ -1,0 +1,9 @@
+{% include gsx-profile.html part=include.part
+   level="4"
+   profile="rjff-snjsim.ini/.py"
+   creator="SNJSIM"
+   version="1.3"
+   scenery_version="1.2.11+"
+   updated="Jun. 11th, 2025"
+   scenery="https://secure.simmarket.com/snj-sim-fukuoka-airport-msfs.phtml"
+   download="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}

@@ -1,0 +1,197 @@
+# Builds every pull request, and shows it at a preview address before it is merged:
+#
+#   https://<owner>.github.io/<preview repository>/pr-<number>/
+#
+# The preview is kept in a second repository, so nothing appears on the real site.
+#
+# One-time setup:
+#   1. a public repository for the previews, with Settings > Pages > Source = branch "gh-pages"
+#   2. in this repository, the variable PREVIEW_REPO = <owner>/<that repository>
+#      (Settings > Secrets and variables > Actions > Variables)
+#   3. a key pair:  ssh-keygen -t ed25519 -N "" -f preview_key
+#      preview_key.pub -> the preview repository's deploy key, with write access
+#      preview_key     -> this repository's secret PREVIEW_DEPLOY_KEY; then delete both files
+# Each preview is a full copy of the site and a Pages site may hold 1 GB, so keep the
+# number of open pull requests small while the site has very large pictures.
+# Without the variable the workflow only checks that the site builds.
+#
+# Who gets a preview:
+#   - a pull request from a branch of this repository: automatically
+#   - a pull request from a fork: when a maintainer starts this workflow by hand
+#     (Actions > Preview > Run workflow) with the pull request's number. A fork cannot
+#     read the deploy key, and a maintainer should look at the change first.
+# Previews of closed pull requests are removed at once or by the nightly run.
+name: Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Pull request number to preview"
+        required: true
+  schedule:
+    - cron: "30 18 * * *"   # 03:30 in Japan: remove previews of closed pull requests
+
+permissions:
+  contents: read
+
+env:
+  PREVIEW_REPO: ${{ vars.PREVIEW_REPO }}
+
+jobs:
+  build:
+    if: github.event_name != 'schedule' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: preview-build-${{ github.event.pull_request.number || inputs.pr }}
+      cancel-in-progress: true
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+    steps:
+      - id: pr
+        name: Pull request number
+        env:
+          NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+        run: |
+          case "$NUMBER" in
+            ''|*[!0-9]*) echo "Not a pull request number: $NUMBER"; exit 1 ;;
+          esac
+          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ steps.pr.outputs.number }}/head
+          fetch-depth: 0              # _plugins/last_modified.rb reads the history
+          persist-credentials: false
+      # A manual run builds someone else's change with this repository's rights, so it
+      # must not write the gem cache that the real site's build reads later.
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: ${{ github.event_name == 'pull_request' }}
+      - if: github.event_name != 'pull_request'
+        run: bundle install --jobs 4
+      - name: Build
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+          JEKYLL_ENV: production
+        run: |
+          repo="${PREVIEW_REPO:-preview/preview}"
+          owner="${repo%%/*}"
+          {
+            echo "url: \"https://${owner,,}.github.io\""
+            echo "preview: \"#${NUMBER}\""
+          } > _config.preview.yml
+          bundle exec jekyll build \
+            --config _config.yml,_config.preview.yml \
+            --baseurl "/${repo#*/}/pr-${NUMBER}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-site
+          path: _site
+          retention-days: 1
+
+  publish:
+    needs: build
+    # this repository's own branches, or a maintainer's manual run
+    if: >-
+      vars.PREVIEW_REPO != '' &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    concurrency:
+      group: preview-repository      # one writer at a time
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview-site
+          path: site
+      - name: Publish the preview
+        env:
+          NUMBER: ${{ needs.build.outputs.number }}
+          DEPLOY_KEY: ${{ secrets.PREVIEW_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/preview_key
+          chmod 600 ~/.ssh/preview_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/preview_key -o IdentitiesOnly=yes"
+          remote="git@github.com:${PREVIEW_REPO}.git"
+          if ! git clone --quiet --depth 1 --branch gh-pages "$remote" out; then
+            mkdir out
+            git -C out init --quiet
+            git -C out remote add origin "$remote"
+          fi
+          rm -rf "out/pr-${NUMBER}"
+          mkdir -p "out/pr-${NUMBER}"
+          cp -a site/. "out/pr-${NUMBER}/"
+          touch out/.nojekyll
+          cd out
+          # one commit only, so the preview repository does not grow with every push
+          git checkout --quiet --orphan fresh
+          git add -A
+          git -c user.name="preview" -c user.email="preview@users.noreply.github.com" \
+            commit --quiet -m "Preview of pull request #${NUMBER}"
+          git push --quiet --force origin fresh:gh-pages
+      - name: Tell the pull request
+        env:
+          NUMBER: ${{ needs.build.outputs.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          owner="${PREVIEW_REPO%%/*}"
+          link="https://${owner,,}.github.io/${PREVIEW_REPO#*/}/pr-${NUMBER}/"
+          echo "Preview: $link" >> "$GITHUB_STEP_SUMMARY"
+          body="Preview of this pull request: ${link}
+          (Japanese: ${link}ja/ - English: ${link}en/). It is updated with every push and can take a minute to appear."
+          gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --body "$body" \
+            || gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$body"
+
+  remove:
+    # a closed pull request of this repository, or the nightly sweep
+    if: >-
+      vars.PREVIEW_REPO != '' &&
+      (github.event_name == 'schedule' ||
+       (github.event.action == 'closed' &&
+        github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    concurrency:
+      group: preview-repository
+      cancel-in-progress: false
+    steps:
+      - name: Remove previews of closed pull requests
+        env:
+          DEPLOY_KEY: ${{ secrets.PREVIEW_DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/preview_key
+          chmod 600 ~/.ssh/preview_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/preview_key -o IdentitiesOnly=yes"
+          remote="git@github.com:${PREVIEW_REPO}.git"
+          git clone --quiet --depth 1 --branch gh-pages "$remote" out || exit 0
+          cd out
+          removed=0
+          for dir in pr-*/; do
+            [ -d "$dir" ] || continue
+            number="${dir#pr-}"; number="${number%/}"
+            state="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${number}" --jq .state 2>/dev/null || echo unknown)"
+            if [ "$state" = "closed" ]; then
+              rm -rf "pr-${number}"
+              removed=1
+            fi
+          done
+          [ "$removed" = "1" ] || exit 0
+          git checkout --quiet --orphan fresh
+          git add -A
+          git -c user.name="preview" -c user.email="preview@users.noreply.github.com" \
+            commit --quiet --allow-empty -m "Remove previews of closed pull requests"
+          git push --quiet --force origin fresh:gh-pages

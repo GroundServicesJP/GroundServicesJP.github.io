@@ -1,0 +1,9 @@
+{% include gsx-profile.html part=include.part
+   level="4"
+   profile="rjos-kado.ini/.py"
+   creator="KADO_tさん"
+   version="1.1"
+   scenery_version="0.9.7+"
+   updated="June 6th, 2025"
+   scenery="https://flightsim.to/file/35716/rjos-tokushima"
+   download="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}

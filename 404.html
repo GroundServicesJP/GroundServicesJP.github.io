@@ -1,0 +1,17 @@
+---
+layout: default
+permalink: /404.html
+lang: ja
+title: "ページが見つかりません / Page not found"
+noindex: true
+---
+{%- assign ja = site.data.ui.ja %}{% assign en = site.data.ui.en %}
+<h1 class="page-title">404</h1>
+<div class="article">
+  <h2 class="plain">{{ ja.notfound_title }}</h2>
+  <p>{{ ja.notfound_text }}<br><a href="{{ '/ja/' | relative_url }}">{{ ja.notfound_home }}</a></p>
+  <div lang="en">
+    <h2 class="plain">{{ en.notfound_title }}</h2>
+    <p>{{ en.notfound_text }}<br><a href="{{ '/en/' | relative_url }}">{{ en.notfound_home }}</a></p>
+  </div>
+</div>

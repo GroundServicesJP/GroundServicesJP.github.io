@@ -1,0 +1,149 @@
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign t = site.data.ui[lang] -%}
+{%- if lang == "ja" %}{% assign other = "en" %}{% else %}{% assign other = "ja" %}{% endif -%}
+{%- assign own_prefix = "/" | append: lang | append: "/" -%}
+{%- assign other_prefix = "/" | append: other | append: "/" -%}
+{%- assign head4 = page.url | slice: 0, 4 -%}
+{%- if head4 == own_prefix -%}
+  {%- assign other_url = page.url | replace_first: own_prefix, other_prefix -%}
+  {%- assign mirrored = true -%}
+{%- else -%}
+  {%- assign other_url = other_prefix -%}
+  {%- assign mirrored = false -%}
+{%- endif -%}
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{%- if mirrored %}
+<script>
+/* Language: a visitor who lands on a page in the other language is sent to the same
+   page in theirs. Their own choice (the language button, kept in this browser) comes
+   first, then the browser's languages: Japanese -> ja, anything else -> en.
+   Search engines and link previews are left alone, so both languages get indexed. */
+(function () {
+  var own = {{ lang | jsonify }};
+  var want = null;
+  try { want = localStorage.getItem("gsjp-lang"); } catch (e) {}
+  if (want !== "ja" && want !== "en") {
+    if (navigator.webdriver || /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|quora|pinterest|vkshare|w3c_validator/i.test(navigator.userAgent)) { return; }
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    want = Array.prototype.some.call(list, function (l) { return /^ja\b/i.test(l); }) ? "ja" : "en";
+  }
+  if (want !== own) {
+    document.documentElement.style.visibility = "hidden";
+    location.replace({{ other_url | relative_url | jsonify }} + location.search + location.hash);
+  }
+})();
+</script>
+{%- endif %}
+<title>{% if page.layout == "home" %}{{ site.title }}{% else %}{{ page.title | escape }} | {{ site.title }}{% endif %}</title>
+{%- if page.noindex or site.preview or site.noindex %}
+<meta name="robots" content="noindex">
+{%- endif %}
+{%- if mirrored %}
+{%- if lang == "ja" %}{% assign ja_url = page.url %}{% assign en_url = other_url %}{% else %}{% assign ja_url = other_url %}{% assign en_url = page.url %}{% endif %}
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<link rel="alternate" hreflang="ja" href="{{ ja_url | absolute_url }}">
+<link rel="alternate" hreflang="en" href="{{ en_url | absolute_url }}">
+<link rel="alternate" hreflang="x-default" href="{% if en_url == '/en/' %}{{ '/' | absolute_url }}{% else %}{{ en_url | absolute_url }}{% endif %}">
+{%- endif %}
+{%- comment %} Description for search engines and link previews: the page's own "description", else a fixed sentence for an airport, else the start of the text. {% endcomment %}
+{%- assign desc = page.description | default: "" -%}
+{%- if desc == "" and page.layout == "airport" %}{% assign desc = t.airport_description | replace: "%TITLE%", page.title %}{% endif -%}
+{%- if desc == "" %}{% assign desc = page.content | strip_html | normalize_whitespace | truncate: 150 %}{% endif -%}
+{%- if desc == "" %}{% assign desc = page.title | append: " | " | append: site.title | append: " - " | append: t.notice %}{% endif %}
+<meta name="description" content="{{ desc | escape }}">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:type" content="{% if page.layout == 'airport' %}article{% else %}website{% endif %}">
+<meta property="og:title" content="{{ page.title | escape }}">
+<meta property="og:description" content="{{ desc | escape }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+<meta property="og:locale" content="{% if lang == 'ja' %}ja_JP{% else %}en_US{% endif %}">
+{%- if page.cover %}
+<meta property="og:image" content="{{ page.cover | absolute_url }}">
+<meta name="twitter:card" content="summary_large_image">
+{%- else %}
+<meta property="og:image" content="{{ '/assets/img/site/logo.png' | absolute_url }}">
+<meta name="twitter:card" content="summary">
+{%- endif %}
+<link rel="icon" href="{{ '/assets/img/site/icon-32.png' | relative_url }}" sizes="32x32">
+<link rel="icon" href="{{ '/assets/img/site/icon-192.png' | relative_url }}" sizes="192x192">
+<link rel="apple-touch-icon" href="{{ '/assets/img/site/icon-180.png' | relative_url }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}">
+<style>:root { --icon-pilot: url("{{ '/assets/img/shared/cockpit.png' | relative_url }}"); --icon-tower: url("{{ '/assets/img/shared/radio-tower.png' | relative_url }}"); }</style>
+<script>document.documentElement.className = "js";</script>
+<script src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}" defer></script>
+</head>
+<body data-toc="{{ t.toc | escape }}" data-toc-open="{{ t.toc_open | escape }}" data-toc-close="{{ t.toc_close | escape }}" data-copied="{{ t.copied | escape }}" data-close="{{ t.close | escape }}">
+<a class="skip" href="#main">{{ t.skip }}</a>
+{%- if site.preview %}
+<p class="preview-note">Preview of pull request {{ site.preview }} - not the published site</p>
+{%- endif %}
+{%- assign logo = '/assets/img/site/logo.png' | relative_url %}
+<header class="site-head">
+  <a href="{{ own_prefix | relative_url }}"><img src="{{ logo }}" alt="{{ site.title }}" width="90" height="90"></a>
+</header>
+<div class="topbar">
+  <a class="topbar-logo" href="{{ own_prefix | relative_url }}"><img src="{{ logo }}" alt="{{ site.title }}" width="46" height="46"></a>
+  <nav class="global-nav" id="global-nav">
+    {% include menu.html %}
+  </nav>
+  <a class="lang-switch" href="{{ other_url | relative_url }}" data-lang="{{ other }}" lang="{{ other }}" hreflang="{{ other }}">{{ t.other_name }}</a>
+</div>
+<nav class="strip-nav" aria-label="{{ t.menu_title }}">
+  <ul>
+    {%- for item in site.data.nav.main %}
+    {%- assign href = "/" | append: lang | append: item.path %}
+    <li><a href="{{ href | relative_url }}"{% if page.url == href %} aria-current="page"{% endif %}>{{ t.menu[item.key] }}</a></li>
+    {%- endfor %}
+  </ul>
+</nav>
+<div class="notice">
+  <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M3.5 7h5V4.2L13 8l-4.5 3.8V9h-5z" fill="#f6ab00"/></svg>
+  <span lang="en">{{ t.notice }}</span>
+</div>
+{%- capture side %}
+    <form class="search-form" role="search" action="{{ own_prefix | append: 'search/' | relative_url }}" method="get">
+      <input type="search" name="q" placeholder="{{ t.search_placeholder | escape }}" aria-label="{{ t.search_placeholder | escape }}">
+      <button type="submit" aria-label="{{ t.search_button | escape }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button>
+    </form>
+    <p class="side-title">{{ t.menu_title }}</p>
+    <nav class="side-nav" aria-label="{{ t.menu_title }}">
+      {% include menu.html %}
+    </nav>
+{%- endcapture %}
+<div class="wrap{% if page.wide %} wide{% endif %}">
+  <main class="main" id="main">
+{{ content }}
+  </main>
+  {%- unless page.wide %}
+  <aside class="sidebar">{{ side }}
+  </aside>
+  {%- endunless %}
+</div>
+<footer class="site-foot">
+  <ul class="foot-nav">
+    {%- for item in site.data.nav.footer %}
+    <li>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ t.menu[item.key] }}</a>{% else %}<a href="{{ '/' | append: lang | append: item.path | relative_url }}">{{ t.menu[item.key] }}</a>{% endif %}</li>
+    {%- endfor %}
+  </ul>
+  <p>{{ t.copyright }}</p>
+</footer>
+<button type="button" class="to-top" aria-label="{{ t.to_top | escape }}" hidden>&#9650;</button>
+{%- comment %} Phones and tablets: a bar at the bottom of the screen; "Menu" slides in the search box and the menu from the right. {% endcomment %}
+<div class="side-panel" id="side-panel" tabindex="-1">
+  <a class="panel-close" href="#" aria-label="{{ t.close | escape }}">&times;</a>{{ side }}
+</div>
+<a class="panel-shade" href="#" tabindex="-1" aria-hidden="true"></a>
+<nav class="bottom-bar" aria-label="{{ t.bar_menu | escape }}">
+  <a href="{{ own_prefix | relative_url }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg><span>{{ t.home }}</span></a>
+  <a class="bar-top" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 8-1.8 1.8-4.9-4.9V21h-2.6V7.9l-4.9 4.9L4 11z"/></svg><span>{{ t.bar_top }}</span></a>
+  <a class="bar-menu" href="#side-panel" aria-controls="side-panel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v2.4H3zM11 9h10v2.4H11zM11 13.6h10V16H11zM3 18.6h18V21H3zM8 8.6v7.8L3 12.5z"/></svg><span>{{ t.bar_menu }}</span></a>
+</nav>
+</body>
+</html>

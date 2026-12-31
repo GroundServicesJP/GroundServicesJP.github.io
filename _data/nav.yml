@@ -1,0 +1,12 @@
+# Labels are looked up in ui.yml under <lang>.menu.<key>.
+# path is relative to the language folder. url (an outside address) works in the footer list only.
+main:
+  - { key: major,    path: /major-airports/ }
+  - { key: regions,  path: /airports/, regions: true }
+  - { key: handlers, path: /gsx-handlers/ }
+  - { key: repaints, path: /gsx-repaints-msfs/ }
+  - { key: sns,      path: /gsjp-sns-x-discord/ }
+footer:
+  - { key: privacy,    path: /privacy-policy/ }
+  - { key: disclaimer, path: /disclaimer/ }
+  - { key: x,          url: "https://x.com/GSJPINFO" }

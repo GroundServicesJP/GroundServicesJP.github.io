@@ -1,0 +1,38 @@
+{%- comment -%}
+  The lines of a GSX profile's "Summary". Called by gsx-profile.html, which holds
+  the values (pages/airports/<icao>/gsx-profile.md) and writes the heading. Labels come
+  from _data/ui.yml (summary:), in the language of the page.
+
+  Standard layout, one block:
+    profile, creator, version, scenery_version, original_creator, updated
+
+  Layout with a Handler (used as soon as handler="..." is given), three blocks:
+    profile, version, updated
+    handler, handler_version, handler_updated
+    creator, scenery_version, original_creator
+
+  Every value is optional: a line is written only when its value is given.
+  Values are Markdown (`code` and links work). They may not contain a double quote.
+{%- endcomment -%}
+{%- assign labels = site.data.ui[page.lang].summary -%}
+{%- capture newline %}
+{% endcapture -%}
+{%- if include.handler -%}
+  {%- assign groups = "profile,version,updated|handler,handler_version,handler_updated|creator,scenery_version,original_creator" | split: "|" -%}
+{%- else -%}
+  {%- assign groups = "profile,creator,version,scenery_version,original_creator,updated" | split: "|" -%}
+{%- endif -%}
+{%- assign out = "" -%}
+{%- for group in groups -%}
+  {%- assign keys = group | split: "," -%}
+  {%- assign block = "" -%}
+  {%- for key in keys -%}
+    {%- if include[key] -%}
+      {%- assign block = block | append: "**" | append: labels[key] | append: ":** " | append: include[key] | append: newline -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if block != "" -%}
+    {%- assign out = out | append: block | append: newline -%}
+  {%- endif -%}
+{%- endfor -%}
+{{ out }}

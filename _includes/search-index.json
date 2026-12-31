@@ -1,0 +1,21 @@
+{%- comment -%}
+A page body is HTML if Jekyll has already rendered it, otherwise it is still Markdown with Liquid
+include tags: drop those tags and render it. Either way the index gets plain text.
+{%- endcomment -%}
+{%- capture close %}%}{% endcapture -%}
+{%- assign docs = site.pages | where: "lang", page.lang -%}
+[
+{%- assign first = true -%}
+{%- for p in docs -%}
+{%- if p.layout == "airport" or p.layout == "page" or p.layout == "home" -%}
+{%- assign body = p.content -%}
+{%- unless body contains "<p" -%}
+{%- assign chunks = body | split: "{%" -%}
+{%- capture body -%}{%- for c in chunks -%}{%- if forloop.first -%}{{ c }}{%- else -%}{{ c | append: " " | split: close | last }}{%- endif -%}{%- endfor -%}{%- endcapture -%}
+{%- assign body = body | markdownify -%}
+{%- endunless -%}
+{%- unless first %},{% endunless -%}{%- assign first = false %}
+{"title":{{ p.title | jsonify }},"url":{{ p.url | relative_url | jsonify }},"text":{{ body | replace: "</span><span", "</span> <span" | replace: "<br />", " <br />" |strip_html | normalize_whitespace | jsonify }}}
+{%- endif -%}
+{%- endfor %}
+]

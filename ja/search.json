@@ -1,0 +1,5 @@
+---
+layout: null
+lang: ja
+---
+{% include search-index.json %}

@@ -1,0 +1,9 @@
+{% include gsx-profile.html part=include.part
+   level="4"
+   profile="rjtt-karuchie.ini/.py"
+   creator="karuchieさん"
+   version="1.3"
+   scenery_version="1.4.2+"
+   updated="Nov. 26th, 2025"
+   scenery="https://flightsim.to/file/12425/rjtt-tokyo-international-airport-revised-based-on-the-new-new-aerodrome-chart"
+   download="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}

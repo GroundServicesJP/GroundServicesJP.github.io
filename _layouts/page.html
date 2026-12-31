@@ -1,0 +1,11 @@
+---
+layout: default
+---
+{%- comment -%} The base-path rewrite happens here, on the raw body only, so theme markup (already prefixed by relative_url) is never rewritten a second time. {%- endcomment -%}
+{%- capture prefix %}="{{ site.baseurl }}/{% endcapture -%}
+<h1 class="page-title">{{ page.title | escape }}</h1>
+{% include dates.html %}
+<div class="article" data-toc-root>
+{{ content | replace: '="/', prefix }}
+</div>
+{% include share.html %}

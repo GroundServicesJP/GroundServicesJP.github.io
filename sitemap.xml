@@ -1,0 +1,23 @@
+---
+layout: null
+permalink: /sitemap.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+{%- comment %} Every page in both languages, each with a pointer to its other language. Pages marked noindex are left out. {% endcomment %}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{%- assign listed = site.pages | where_exp: "p", "p.lang" | where_exp: "p", "p.noindex != true" | sort: "url" %}
+{%- for p in listed %}
+{%- assign head = p.url | slice: 0, 4 %}
+{%- if head == "/ja/" or head == "/en/" %}
+{%- assign rest = p.url | slice: 4, 500 %}
+  <url>
+    <loc>{{ p.url | absolute_url | xml_escape }}</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="{{ '/ja/' | append: rest | absolute_url | xml_escape }}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="{{ '/en/' | append: rest | absolute_url | xml_escape }}"/>
+    {%- if p.last_modified %}
+    <lastmod>{{ p.last_modified | date: "%Y-%m-%d" }}</lastmod>
+    {%- endif %}
+  </url>
+{%- endif %}
+{%- endfor %}
+</urlset>

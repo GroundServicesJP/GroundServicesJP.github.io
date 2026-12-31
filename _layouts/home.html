@@ -1,0 +1,10 @@
+---
+layout: default
+---
+{%- capture prefix %}="{{ site.baseurl }}/{% endcapture -%}
+<h1 class="page-title">{{ page.title | escape }}</h1>
+{% include dates.html %}
+<div class="article" data-toc-root>
+{{ content | replace: '="/', prefix }}
+</div>
+{% include share.html %}

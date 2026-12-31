@@ -1,0 +1,20 @@
+---
+layout: default
+---
+{%- capture prefix %}="{{ site.baseurl }}/{% endcapture -%}
+{%- assign r = site.data.regions | where: "key", page.region | first -%}
+{% include breadcrumb.html section=true region=page.region %}
+<h1 class="page-title">{{ page.title | escape }}</h1>
+{%- if page.cover %}
+<div class="cover">
+  <img src="{{ page.cover | relative_url }}" alt="{{ page.title | escape }}">
+  {%- if r %}
+  <a class="cover-region" href="{{ '/' | append: page.lang | append: '/regions/' | append: r.key | append: '/' | relative_url }}">{{ r[page.lang] }}</a>
+  {%- endif %}
+</div>
+{%- endif %}
+{% include dates.html %}
+<div class="article" data-toc-root>
+{{ content | replace: '="/', prefix }}
+</div>
+{% include share.html %}

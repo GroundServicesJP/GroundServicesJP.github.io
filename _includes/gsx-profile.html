@@ -1,0 +1,65 @@
+{%- comment -%}
+  The opening sections of a GSX profile: "Summary", "Scenery Download" and
+  "Profile Download". Headings and labels come from _data/ui.yml (profile: and
+  summary:), in the language of the page, so one file serves ja.md and en.md.
+
+  Keep the call in pages/airports/<icao>/gsx-profile.md:
+
+    {% include gsx-profile.html part=include.part
+       profile="rjsk-fssa.ini/.py"
+       creator="FSSA"
+       version="1.5"
+       scenery_version="1.11+"
+       updated="June 6th, 2025"
+       scenery="https://example.com/the-scenery"
+       download="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}
+
+  and write in both ja.md and en.md
+
+    {% include_relative gsx-profile.md %}
+
+  That writes all three sections. When something stands between them on the
+  page, ask for one section at a time, each where it belongs:
+
+    {% include_relative gsx-profile.md part="summary" %}
+    {% include_relative gsx-profile.md part="scenery" %}
+    {% include_relative gsx-profile.md part="download" %}
+
+  Values
+    profile, creator, version, scenery_version, original_creator, updated
+    handler, handler_version, handler_updated
+                the summary lines; see profile-summary.html for the two layouts
+    scenery     address of the scenery: shown as a link card under "Scenery Download"
+    download    address of the profile: shown as a link card under "Profile Download"
+    level       heading level of the three sections; 3 (###) unless given
+  Every value is optional. A section whose value is missing is not written:
+  a scenery section that needs more than one link (a note, install steps,
+  two sceneries) is written in ja.md and en.md as usual, without scenery="...".
+  A page with several profiles has one file each: gsx-profile-<name>.md.
+{%- endcomment -%}
+{%- assign titles = site.data.ui[page.lang].profile -%}
+{%- assign level = include.level | default: 3 | plus: 0 -%}
+{%- assign marks = "######" | slice: 0, level -%}
+{%- assign part = include.part | default: "all" -%}
+{%- if part == "all" or part == "summary" %}
+
+{{ marks }} {{ titles.summary }}
+
+{% include profile-summary.html profile=include.profile creator=include.creator version=include.version scenery_version=include.scenery_version original_creator=include.original_creator updated=include.updated handler=include.handler handler_version=include.handler_version handler_updated=include.handler_updated %}
+{% endif -%}
+{%- if include.scenery -%}
+{%- if part == "all" or part == "scenery" %}
+
+{{ marks }} {{ titles.scenery }}
+
+{% include linkcard.html url=include.scenery %}
+{% endif -%}
+{%- endif -%}
+{%- if include.download -%}
+{%- if part == "all" or part == "download" %}
+
+{{ marks }} {{ titles.download }}
+
+{% include linkcard.html url=include.download %}
+{% endif -%}
+{%- endif -%}

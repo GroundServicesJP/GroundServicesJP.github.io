@@ -1,0 +1,9 @@
+{% include gsx-profile.html part=include.part
+   level="4"
+   profile="rjft-keisim.ini/.py"
+   creator="Keisimさん"
+   version="1.1"
+   scenery_version="0.7.4+"
+   updated="June 6th, 2025"
+   scenery="https://flightsim.to/file/84141/rjft-kumamoto-airport-new-terminal-ver-japan"
+   download="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}

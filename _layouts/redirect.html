@@ -1,0 +1,29 @@
+{%- assign target = page.target | default: "/" -%}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ site.title }}</title>
+<script>
+(function () {
+  var base = {{ site.baseurl | default: "" | jsonify }};
+  var target = {{ target | jsonify }};
+  var lang = null;
+  try { lang = localStorage.getItem("gsjp-lang"); } catch (e) {}
+  if (lang !== "ja" && lang !== "en") {
+    var list = navigator.languages || [navigator.language || ""];
+    lang = Array.prototype.some.call(list, function (l) { return /^ja/i.test(l); }) ? "ja" : "en";
+  }
+  var search = location.search;
+  location.replace(base + "/" + lang + target + search + location.hash);
+})();
+</script>
+<style>body { font-family: sans-serif; text-align: center; padding: 3em 1em; line-height: 2.4; }</style>
+</head>
+<body>
+<p><a href="{{ '/ja' | append: target | relative_url }}" lang="ja">日本語ページへ</a></p>
+<p><a href="{{ '/en' | append: target | relative_url }}" lang="en">Go to the English page</a></p>
+</body>
+</html>

@@ -1,0 +1,62 @@
+# Builds the site with Jekyll and publishes it on GitHub Pages.
+# Repository setting needed once: Settings > Pages > Source = "GitHub Actions".
+name: Build and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # whole history: _plugins/last_modified.rb reads each page's last change from it
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - id: pages
+        uses: actions/configure-pages@v5
+      # The address and base path come from the repository's Pages settings, so the
+      # same files work at user.github.io/repo and at a custom domain.
+      - name: Site address
+        env:
+          ORIGIN: ${{ steps.pages.outputs.origin }}
+        run: |
+          echo "url: \"${ORIGIN}\"" > _config.address.yml
+          # Search engines are to list the site under its own domain only: while it is
+          # served from a github.io address, every page asks them not to list it.
+          case "${ORIGIN}" in
+            *.github.io) echo "noindex: true" >> _config.address.yml ;;
+          esac
+      - name: Build
+        env:
+          JEKYLL_ENV: production
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          bundle exec jekyll build \
+            --config _config.yml,_config.address.yml \
+            --baseurl "${BASE_PATH}"
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,9 @@
+{% include gsx-profile.html part=include.part
+   level="4"
+   profile="rjot-kado.ini/.py"
+   creator="KADO_tさん"
+   version="1.3"
+   scenery_version="0.9.8+"
+   updated="June 6th, 2025"
+   scenery="https://flightsim.to/file/37926/rjot-takamatsu"
+   download="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}

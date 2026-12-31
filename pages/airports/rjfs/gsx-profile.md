@@ -1,0 +1,10 @@
+{% include gsx-profile.html part=include.part
+   profile="rjfs-snjsim.ini/.py"
+   version="1.0"
+   updated="Mar. 8th, 2026"
+   handler="rjfs-snjsim_handler.py"
+   handler_version="0.91 Beta"
+   handler_updated="Mar. 28th, 2026"
+   creator="SNJSIM"
+   scenery_version="1.0.1+"
+   scenery="https://secure.simmarket.com/snj-sim-saga-airport-msfs.phtml" %}

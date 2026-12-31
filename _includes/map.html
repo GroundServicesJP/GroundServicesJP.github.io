@@ -1,0 +1,3 @@
+{%- assign w = include.width | default: 800 -%}
+{%- assign h = include.height | default: 600 -%}
+<div class="embed-map" style="max-width:{{ w }}px;aspect-ratio:{{ w }}/{{ h }}"><iframe src="{{ include.src }}" title="Map" loading="lazy" allowfullscreen></iframe></div>

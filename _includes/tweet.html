@@ -1,0 +1,19 @@
+{%- comment -%}
+  A post on X. Only the address is needed:
+
+    {% include tweet.html url="https://x.com/user/status/1234567890" %}
+
+  The address of a post shows the post itself. A tile with the account name links
+  to the address while the post is loading, when it cannot be shown, and when the
+  address is not a post (an account, for example).
+{%- endcomment -%}
+{%- assign t = site.data.ui[page.lang] -%}
+{%- assign parts = include.url | split: "?" | first | split: "/" -%}
+{%- capture tile -%}
+<div class="linkcard-wrap"><a class="linkcard" href="{{ include.url }}" target="_blank" rel="noopener"><span class="linkcard-text"><span class="linkcard-title">@{{ parts[3] | escape_once }}</span><span class="linkcard-desc">{{ t.x_open }}</span><span class="linkcard-domain">{{ parts[2] | escape_once }}</span></span></a></div>
+{%- endcapture -%}
+{%- if include.url contains "/status/" -%}
+<blockquote class="twitter-tweet" data-dnt="true">{{ tile }}</blockquote>
+{%- else -%}
+{{ tile }}
+{%- endif -%}

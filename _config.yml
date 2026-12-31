@@ -1,0 +1,32 @@
+title: GroundServicesJP
+url: ""
+baseurl: ""
+time_offset: "+09:00"   # Japan time, for the "updated" date read from the file history
+lang: ja
+permalink: pretty
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: true            # a line break in the file is a line break on the page
+  auto_ids: true
+  smart_quotes: ["apos", "apos", "quot", "quot"]     # quotes stay as typed
+  typographic_symbols: {hellip: "...", mdash: "---", ndash: "--", laquo: "<<", raquo: ">>", laquo_space: "<< ", raquo_space: " >>"}
+
+# Content lives in one folder per airport / page, with both languages inside:
+#   pages/airports/rjcc/ja.md -> /ja/airports/rjcc/    pages/airports/rjcc/en.md -> /en/airports/rjcc/
+# (_plugins/page_addresses.rb; the other pages, in pages/<name>/, state their address in their front matter)
+
+exclude:
+  - "pages/airports/*/tables"     # shared tables: included by ja.md and en.md, not published alone
+  - "pages/*/tables"
+  - "pages/airports/*/gsx-profile*.md"   # profile values: included by ja.md and en.md
+  - "pages/*/gsx-profile*.md"
+  - "_config.*.yml"
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - docs
+  - LICENSE
+  - vendor
+  - node_modules

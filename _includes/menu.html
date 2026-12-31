@@ -1,0 +1,17 @@
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign t = site.data.ui[lang] -%}
+<ul class="menu">
+  {%- for item in site.data.nav.main %}
+  {%- assign href = "/" | append: lang | append: item.path %}
+  <li{% if item.regions %} class="has-sub"{% endif %}><a href="{{ href | relative_url }}"{% if page.url == href %} aria-current="page"{% endif %}>{{ t.menu[item.key] }}</a>
+    {%- if item.regions %}
+    <ul class="sub">
+      {%- for r in site.data.regions %}
+      {%- assign sub = "/" | append: lang | append: "/regions/" | append: r.key | append: "/" %}
+      <li><a href="{{ sub | relative_url }}"{% if page.url == sub %} aria-current="page"{% endif %}>{{ r[lang] }}</a></li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+  </li>
+  {%- endfor %}
+</ul>

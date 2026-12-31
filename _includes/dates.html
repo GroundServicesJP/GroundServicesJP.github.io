@@ -1,0 +1,10 @@
+{%- assign t = site.data.ui[page.lang] -%}
+{%- if page.date %}
+<p class="dates">
+  <span>{{ t.posted }} : <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y.%m.%d' }}</time></span>
+  {%- assign d1 = page.date | date: '%Y%m%d' %}{% assign d2 = page.last_modified | date: '%Y%m%d' %}
+  {%- if page.last_modified and d1 != d2 %}
+  <span>{{ t.updated }} : <time datetime="{{ page.last_modified | date: '%Y-%m-%d' }}">{{ page.last_modified | date: '%Y.%m.%d' }}</time></span>
+  {%- endif %}
+</p>
+{%- endif %}

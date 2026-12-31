@@ -1,0 +1,17 @@
+{%- comment -%}
+  A link card. Only the address is needed:
+
+    {% include linkcard.html url="https://example.com/some/page" %}
+    {% include linkcard.html url="/ja/airports/rjcc/" %}      (a page of this site)
+
+  Title, description and picture are filled in by _plugins/linkcards.rb, which reads
+  them from the linked page when the site is built (see the notes at the top of the
+  plugin). To set one by hand, add title="...", desc="..." or image="/path/to/picture".
+{%- endcomment -%}
+{%- assign first = include.url | slice: 0, 1 -%}
+{%- assign parts = include.url | split: "/" -%}
+{%- assign card = include.url | linkcard: page.lang -%}
+{%- assign title = include.title | default: card.title | default: include.url -%}
+{%- assign desc = include.desc | default: card.desc -%}
+{%- assign image = include.image | default: card.image -%}
+<div class="linkcard-wrap"><a class="linkcard{% if image %} has-thumb{% endif %}" href="{{ include.url }}"{% unless first == "/" %} target="_blank" rel="noopener"{% endunless %}>{% if image %}<span class="linkcard-thumb"><img src="{{ image }}" alt="" loading="lazy" width="320" height="180"></span>{% endif %}<span class="linkcard-text"><span class="linkcard-title">{{ title | escape_once }}</span>{% if desc %}<span class="linkcard-desc">{{ desc | escape_once }}</span>{% endif %}{% unless first == "/" %}<span class="linkcard-domain">{{ parts[2] | escape_once }}</span>{% endunless %}</span></a></div>

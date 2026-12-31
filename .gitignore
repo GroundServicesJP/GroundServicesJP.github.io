@@ -1,0 +1,16 @@
+# Jekyll build output and caches
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+vendor/
+.bundle/
+
+# Files that operating systems and editors leave behind
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# What the link cards read from other sites (_plugins/linkcards.rb): fetched again by every build
+_data/linkcards.yml
+assets/img/cards/

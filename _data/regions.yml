@@ -1,0 +1,8 @@
+- { key: hokkaido, ja: "北海道地方", en: "Hokkaidō" }
+- { key: tohoku,   ja: "東北地方",   en: "Tōhoku" }
+- { key: kanto,    ja: "関東地方",   en: "Kantō" }
+- { key: chubu,    ja: "中部地方",   en: "Chūbu (Central)" }
+- { key: kinki,    ja: "近畿地方",   en: "Kinki (Kansai)" }
+- { key: chugoku,  ja: "中国地方",   en: "Chūgoku" }
+- { key: shikoku,  ja: "四国地方",   en: "Shikoku" }
+- { key: kyushu,   ja: "九州地方",   en: "Kyūshū (and Okinawa)" }

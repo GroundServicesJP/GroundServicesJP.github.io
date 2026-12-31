@@ -1,0 +1,24 @@
+{%- comment -%} One airport in a list: picture with the region on it, the page title, then the posted and updated dates. {%- endcomment -%}
+{%- assign t = site.data.ui[page.lang] -%}
+{%- assign a = include.airport -%}
+{%- assign r = site.data.regions | where: "key", a.region | first %}
+  <li class="card"><a href="{{ a.url | relative_url }}">
+    <span class="card-thumb">
+      {%- if a.cover %}
+      <img src="{{ a.cover | relative_url }}" alt="" loading="lazy">
+      {%- else %}
+      <span class="card-noimage"></span>
+      {%- endif %}
+      {%- if r %}<span class="card-region">{{ r[page.lang] }}</span>{% endif %}
+    </span>
+    <span class="card-body">
+      <span class="card-name">{{ a.title | escape }}</span>
+      <span class="card-dates">
+        <span class="card-posted" title="{{ t.posted | escape }}">{{ a.date | date: '%Y.%m.%d' }}</span>
+        {%- assign d1 = a.date | date: '%Y%m%d' %}{% assign d2 = a.last_modified | date: '%Y%m%d' %}
+        {%- if a.last_modified and d1 != d2 %}
+        <span class="card-updated" title="{{ t.updated | escape }}">{{ a.last_modified | date: '%Y.%m.%d' }}</span>
+        {%- endif %}
+      </span>
+    </span>
+  </a></li>

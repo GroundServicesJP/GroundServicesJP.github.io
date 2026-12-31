@@ -1,0 +1,17 @@
+{%- assign t = site.data.ui[page.lang] -%}
+{%- assign root = "/" | append: page.lang -%}
+<nav class="breadcrumb" aria-label="{{ t.breadcrumb | escape }}">
+  <ol>
+    <li class="crumb-home"><a href="{{ root | append: '/' | relative_url }}">{{ t.home }}</a></li>
+    {%- if include.section %}
+    <li><a href="{{ root | append: '/airports/' | relative_url }}">{{ t.menu.regions }}</a></li>
+    {%- endif %}
+    {%- if include.region %}
+    {%- assign r = site.data.regions | where: "key", include.region | first %}
+    {%- if r %}
+    <li><a href="{{ root | append: '/regions/' | append: r.key | append: '/' | relative_url }}">{{ r[page.lang] }}</a></li>
+    {%- endif %}
+    {%- endif %}
+    <li aria-current="page"><span>{{ page.title | escape }}</span></li>
+  </ol>
+</nav>

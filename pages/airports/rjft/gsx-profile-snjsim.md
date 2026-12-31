@@ -1,0 +1,9 @@
+{% include gsx-profile.html part=include.part
+   level="4"
+   profile="rjft-snjsim.ini/.py"
+   creator="SNJSIM"
+   version="1.1"
+   scenery_version="1.0.0+"
+   updated="June 6th, 2025"
+   scenery="https://secure.simmarket.com/snj-sim-kumamoto-airport-msfs2024.phtml"
+   download="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}

@@ -1,0 +1,11 @@
+{%- assign t = site.data.ui[page.lang] -%}
+<h1 class="page-title">{{ t.search_title }}</h1>
+<div class="search-page" data-index="{{ '/' | append: page.lang | append: '/search.json' | relative_url }}" data-count="{{ t.search_results | escape }}" data-none="{{ t.search_none | escape }}" data-error="{{ t.search_error | escape }}">
+  <form class="search-form" role="search" action="{{ page.url | relative_url }}" method="get">
+    <input type="search" name="q" placeholder="{{ t.search_placeholder | escape }}" aria-label="{{ t.search_placeholder | escape }}">
+    <button type="submit" aria-label="{{ t.search_button | escape }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button>
+  </form>
+  <noscript><p>{{ t.search_noscript }}</p></noscript>
+  <p class="search-status" aria-live="polite"></p>
+  <ul class="search-results"></ul>
+</div>

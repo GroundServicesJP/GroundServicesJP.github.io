@@ -1,0 +1,36 @@
+---
+layout: default
+---
+{%- capture prefix %}="{{ site.baseurl }}/{% endcapture -%}
+{%- assign t = site.data.ui[page.lang] -%}
+{%- assign airports = site.pages | where: "layout", "airport" | where: "lang", page.lang | sort: "icao" | sort: "date" | reverse -%}
+{%- if page.filter == "major" -%}
+  {%- assign airports = airports | where_exp: "p", "p.major == true" -%}
+{%- elsif page.filter == "region" -%}
+  {%- assign airports = airports | where: "region", page.region -%}
+{%- endif -%}
+{%- if page.filter == "region" %}
+{% include breadcrumb.html section=true %}
+{%- else %}
+{% include breadcrumb.html %}
+{%- endif %}
+<h1 class="page-title list-title">{{ page.title | escape }}</h1>
+{{ content | replace: '="/', prefix }}
+{%- if page.filter == "all" %}
+{%- for r in site.data.regions %}
+{%- assign group = airports | where: "region", r.key %}
+{%- if group.size > 0 %}
+<h2 class="list-head" id="{{ r.key }}"><a href="{{ '/' | append: page.lang | append: '/regions/' | append: r.key | append: '/' | relative_url }}">{{ r[page.lang] }}</a></h2>
+<ul class="cards">
+  {%- for a in group %}{% include card.html airport=a %}{% endfor %}
+</ul>
+{%- endif %}
+{%- endfor %}
+{%- elsif airports.size > 0 %}
+<ul class="cards">
+  {%- for a in airports %}{% include card.html airport=a %}{% endfor %}
+</ul>
+{%- endif %}
+{%- if airports.size == 0 %}
+<p>{{ t.no_airports }}</p>
+{%- endif %}

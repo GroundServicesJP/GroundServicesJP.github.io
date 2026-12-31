@@ -1,0 +1,7 @@
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign t = site.data.ui[lang] -%}
+<div class="share">
+  <p class="share-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2l6 5-6 5V9C5 9 3 10 1 14c0-6 3-9 8-9z" fill="currentColor"/></svg>{{ t.share }}</p>
+  <a class="share-x" href="https://x.com/intent/post?text={{ page.title | url_encode }}" target="_blank" rel="noopener" aria-label="{{ t.share_x | escape }}" title="{{ t.share_x | escape }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2h3.3l-7.2 8.2L23.5 22h-6.6l-5.2-6.8L5.8 22H2.5l7.7-8.8L2 2h6.8l4.7 6.2zm-1.2 18h1.8L7.8 3.9H5.9z" fill="currentColor"/></svg></a>
+  <button type="button" class="share-copy" aria-label="{{ t.copy_url | escape }}" title="{{ t.copy_url | escape }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h9l5 5v11H8zm8 1.5V8h4.5zM6 6H2v16h13v-2H6z" fill="currentColor"/></svg><span aria-live="polite"></span></button>
+</div>
