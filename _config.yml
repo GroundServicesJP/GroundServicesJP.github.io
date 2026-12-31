@@ -16,7 +16,7 @@ kramdown:
 # Link cards: a build takes the cards that the published site already shows, and
 # asks the other websites only for new and old ones (_plugins/linkcards.rb).
 linkcards:
-  published: "https://groundservicesjp.github.io"
+  published: "https://gsjp.info"
 
 # Content lives in one folder per airport / page, with both languages inside:
 #   pages/airports/rjcc/ja.md -> /ja/airports/rjcc/    pages/airports/rjcc/en.md -> /en/airports/rjcc/
