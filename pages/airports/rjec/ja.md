@@ -67,8 +67,3 @@ karuchieさん: [https://flightsim.to/file/102193/rjec-asahikawa-airport-enhance
 {: .alert}
 
 {% include linkcard.html url="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}
-
-## Contributors
-
-- FUK_Driver
-- ANA7875

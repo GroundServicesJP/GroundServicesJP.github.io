@@ -89,8 +89,3 @@ Please keep good manners and show your gratitude when downloading this scenery.
 (Japanese) [https://niwakahobby.sakura.ne.jp/niwakasyumi/scenery-msfs2020/](https://niwakahobby.sakura.ne.jp/niwakasyumi/scenery-msfs2020/)
 
 {% include_relative gsx-profile.md part="download" %}
-
-## Contributors
-
-- ろくまる
-- ANA7875

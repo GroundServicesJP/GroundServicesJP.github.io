@@ -63,9 +63,3 @@ The ramp handling operators shown below are based on the GSX operator list; they
 {% include_relative gsx-profile.md part="scenery" %}
 
 {% include_relative gsx-profile.md part="download" %}
-
-## Contributors
-
-- ANA7875
-- ろくまる
-- FUK_Driver

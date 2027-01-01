@@ -19,7 +19,7 @@
    pages/airports/rjxx/tables/
    ```
 2. カバー画像を`pages/airports/rjxx/img/rjxx-cover.jpg`に置きます。ファイル名は小文字にします。空港のカードでは画像が16:9に切り抜かれるため、16:9の画像が最適です。
-3. 下の4つのファイルを作ります。`title`の行はありません。タイトルは`name`と`icao`から「Example Airport (RJXX)」の形で自動的に作られます。
+3. 下の5つのファイルを作ります。`title`の行はありません。タイトルは`name`と`icao`から「Example Airport (RJXX)」の形で自動的に作られます。
 4. [変更を送り](04-preview-and-publish.ja.md#send-your-change)、[プレビュー](04-preview-and-publish.ja.md#see-the-preview)を日英両方で確認します。
 
 ### <a id="pagesairportsrjxxjamd"></a>`pages/airports/rjxx/ja.md`
@@ -45,10 +45,6 @@ date: 2026-12-31
 ## GSX Pro Profile
 
 {% include_relative gsx-profile.md %}
-
-## Contributors
-
-- Your name
 ```
 
 ### <a id="pagesairportsrjxxenmd"></a>`pages/airports/rjxx/en.md`
@@ -74,10 +70,6 @@ This article contains some of the author's own research and speculations.
 ## GSX Pro Profile
 
 {% include_relative gsx-profile.md %}
-
-## Contributors
-
-- Your name
 ```
 
 ### <a id="pagesairportsrjxxtablesoperatorsmd"></a>`pages/airports/rjxx/tables/operators.md`
@@ -106,6 +98,17 @@ This article contains some of the author's own research and speculations.
    scenery="https://example.com/the-scenery"
    download="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}
 ```
+
+### <a id="pagesairportsrjxxcontributorsmd"></a>`pages/airports/rjxx/contributors.md`
+
+この空港の制作に関わった人を、1行に1人ずつ書きます。日英の両方のページで使います。名前の前の`- `は、あってもなくてもかまいません。フロントマターは付けません。
+
+```markdown
+- Your name
+- ろくまる
+```
+
+サイトがこの一覧から、両方のページの末尾に「Contributors」の節を追加します。`ja.md`や`en.md`にはこの節を書かないでください。チームのサイトに載せるチームのメンバーの名前なので、「さん」などの敬称は付けずに書きます。
 
 ### <a id="where-the-new-airport-appears"></a>新しい空港が表示される場所
 

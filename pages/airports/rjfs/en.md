@@ -26,7 +26,3 @@ The ramp handling operators shown below are based on the GSX operator list; they
 
 [https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles](https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles)
 Handler Instructions: [GSJP Airport Handlers](/en/gsx-handlers/)
-
-## Contributors
-
-- ANA7875

@@ -396,9 +396,3 @@ MSFSの設計やPBBの設置位置など、様々な理由により、接続で�
 {: .side style="--media-w:46%"}
 
 {% include_relative gsx-profile.md part="download" %}
-
-## Contributors
-
-- ろくまる
-- ANA7875
-- ろぼたん

@@ -130,9 +130,3 @@ The ramp handling operators shown below are based on the GSX operator list; they
 During the G7 Hiroshima Summit in 2023, government VIP aircraft from various countries were handled by both ANA and JAL ground handling. Please refer to the following page for more information.
 
 {% include linkcard.html url="https://www.hij.airport.jp/special/g7hiroshima/" %}
-
-## Contributors
-
-- ANA7875
-- ろくまる
-- ろぼたん

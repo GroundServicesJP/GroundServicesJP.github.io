@@ -42,8 +42,3 @@ The ramp handling operators shown below are based on the GSX operator list; they
 ## GSX Pro Profile
 
 {% include_relative gsx-profile.md %}
-
-## Contributors
-
-- ANA7875
-- ろくまる

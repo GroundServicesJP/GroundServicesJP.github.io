@@ -179,10 +179,3 @@ Still, the SPOTs are categorized under "International Terminal" to match the rea
 {% include_relative gsx-profile.md part="scenery" %}
 
 {% include_relative gsx-profile.md part="download" %}
-
-## Contributors
-
-- FUK_Driver
-- ろくまる
-- ANA7875
-- ろぼたん

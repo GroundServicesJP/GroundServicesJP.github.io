@@ -65,8 +65,3 @@ These parking orientations are not supported with the GSX profile we provided.
 {% include_relative gsx-profile.md part="scenery" %}
 
 {% include_relative gsx-profile.md part="download" %}
-
-## Contributors
-
-- ANA7875
-- ろくまる

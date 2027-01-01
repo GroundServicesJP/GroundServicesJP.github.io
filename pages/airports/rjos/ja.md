@@ -86,9 +86,3 @@ JAL460
 ## GSX Pro Profile
 
 {% include_relative gsx-profile.md %}
-
-## Contributors
-
-- FUK_Driver
-- ANA7875
-- ろぼたん

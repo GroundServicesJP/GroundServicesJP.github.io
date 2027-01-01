@@ -359,9 +359,3 @@ We observe rare jetway connection issues at SPOTs 0-6 and 63-71.
 {: .side style="--media-w:46%"}
 
 {% include_relative gsx-profile.md part="download" %}
-
-## Contributors
-
-- ろくまる
-- ANA7875
-- ろぼたん

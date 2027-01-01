@@ -65,8 +65,3 @@ If you have old configuration files for the airport (e.g. `rjec-mfsg.ini`), plea
 {: .alert}
 
 {% include linkcard.html url="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}
-
-## Contributors
-
-- FUK_Driver
-- ANA7875

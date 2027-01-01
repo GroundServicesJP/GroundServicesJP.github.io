@@ -202,10 +202,3 @@ GSXのNishiAirは、JAL塗装ではなくNishiAir塗装が設定されていま�
 {% include_relative gsx-profile.md part="scenery" %}
 
 {% include_relative gsx-profile.md part="download" %}
-
-## Contributors
-
-- FUK_Driver
-- ろくまる
-- ANA7875
-- ろぼたん

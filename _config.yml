@@ -27,6 +27,7 @@ exclude:
   - "pages/*/tables"
   - "pages/airports/*/gsx-profile*.md"   # profile values: included by ja.md and en.md
   - "pages/*/gsx-profile*.md"
+  - "pages/airports/*/contributors.md"   # names: added to ja.md and en.md by _plugins/contributors.rb
   - "_config.*.yml"
   - Gemfile
   - Gemfile.lock

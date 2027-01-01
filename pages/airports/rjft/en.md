@@ -136,9 +136,3 @@ The profile-specified parking orientation is facing south.
 {% include_relative gsx-profile-snjsim.md part="scenery" %}
 
 {% include_relative gsx-profile-snjsim.md part="download" %}
-
-## Contributors
-
-- FUK_Driver
-- ANA7875
-- ろぼたん

@@ -144,11 +144,3 @@ Please be aware that this scenery does not include international SPOTs (11-15).
 {% include linkcard.html url="https://flightsim.to/file/5940/kobe-airport-upgrade" %}
 
 {% include_relative gsx-profile.md part="download" %}
-
-## Contributors
-
-- ANA7875
-- ろくまる
-- ろぼたん
-- TAKAMA
-- ゆた

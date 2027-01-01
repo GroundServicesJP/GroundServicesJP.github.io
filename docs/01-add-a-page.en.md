@@ -19,7 +19,7 @@ The example airport is RJXX (例空港 / Example Airport).
    pages/airports/rjxx/tables/
    ```
 2. Put the cover picture in `pages/airports/rjxx/img/rjxx-cover.jpg`. Use a lower-case file name. A 16:9 picture is best, because the airport cards crop it to 16:9.
-3. Create the four files below. There is no `title` line: the site writes the title as `name` and `icao`, "Example Airport (RJXX)".
+3. Create the five files below. There is no `title` line: the site writes the title as `name` and `icao`, "Example Airport (RJXX)".
 4. [Send your change](04-preview-and-publish.en.md#send-your-change) and look at the [preview](04-preview-and-publish.en.md#see-the-preview) in both languages.
 
 ### `pages/airports/rjxx/ja.md`
@@ -45,10 +45,6 @@ date: 2026-12-31
 ## GSX Pro Profile
 
 {% include_relative gsx-profile.md %}
-
-## Contributors
-
-- Your name
 ```
 
 ### `pages/airports/rjxx/en.md`
@@ -74,10 +70,6 @@ This article contains some of the author's own research and speculations.
 ## GSX Pro Profile
 
 {% include_relative gsx-profile.md %}
-
-## Contributors
-
-- Your name
 ```
 
 ### `pages/airports/rjxx/tables/operators.md`
@@ -106,6 +98,17 @@ Also used by both languages. Replace the values. See [GSX profile file](03-airpo
    scenery="https://example.com/the-scenery"
    download="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}
 ```
+
+### `pages/airports/rjxx/contributors.md`
+
+The people who worked on this airport, one name per line, for both languages. The `- ` in front of a name is optional. No front matter.
+
+```markdown
+- Your name
+- ろくまる
+```
+
+The site adds the "Contributors" section at the end of both pages from this list, so do not write that section in `ja.md` or `en.md`. Write the names without honorifics such as さん: they are the team's own names on the team's own site.
 
 ### Where the new airport appears
 

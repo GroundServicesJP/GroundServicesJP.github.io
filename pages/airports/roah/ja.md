@@ -285,11 +285,3 @@ GSJPプロファイルのスポット12/13(実線)は、スポット12M/13M(破�
 ※`.ini`ファイル内のAFCAD.bglの書き込み欄は空欄のままで問題ありません。
 
 {% include linkcard.html url="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}
-
-## Contributors
-
-- ゆた
-- ろくまる
-- ANA7875
-- ろぼたん
-- FUK_Driver

@@ -282,11 +282,3 @@ To install the files, follow these steps:
 2. Move the **`.ini` and `.py` files** to `%AppData%\Virtuali\GSX\MSFS`. There is no need to change the AFCAD `.bgl` file path for the MSFS GSX Pro version.
 
 {% include linkcard.html url="https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles" %}
-
-## Contributors
-
-- ゆた
-- ろくまる
-- ANA7875
-- ろぼたん
-- FUK_Driver

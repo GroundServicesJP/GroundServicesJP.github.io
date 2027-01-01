@@ -65,9 +65,3 @@ date: 2024-06-07
 {% include_relative gsx-profile.md part="scenery" %}
 
 {% include_relative gsx-profile.md part="download" %}
-
-## Contributors
-
-- ANA7875
-- ろくまる
-- FUK_Driver

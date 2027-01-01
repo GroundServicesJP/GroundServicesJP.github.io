@@ -147,11 +147,3 @@ ATRは周辺の障害物との接触リスクを最小限に抑えられれば�
 {% include linkcard.html url="https://flightsim.to/file/5940/kobe-airport-upgrade" %}
 
 {% include_relative gsx-profile.md part="download" %}
-
-## Contributors
-
-- ANA7875
-- ろくまる
-- ろぼたん
-- TAKAMA
-- ゆた

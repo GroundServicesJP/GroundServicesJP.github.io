@@ -143,9 +143,3 @@ Keisimさんが旧ターミナルのシーナリーもリリースしている�
 {% include_relative gsx-profile-snjsim.md part="scenery" %}
 
 {% include_relative gsx-profile-snjsim.md part="download" %}
-
-## Contributors
-
-- FUK_Driver
-- ANA7875
-- ろぼたん

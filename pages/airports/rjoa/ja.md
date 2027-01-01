@@ -140,9 +140,3 @@ SPOTでプッシュバックなしで自走出発が可能です。
 VIPに対するグランドハンドリング業者についてはまとめておりませんが、詳細は以下のページをご覧ください。
 
 {% include linkcard.html url="https://www.hij.airport.jp/special/g7hiroshima/" %}
-
-## Contributors
-
-- ANA7875
-- ろくまる
-- ろぼたん

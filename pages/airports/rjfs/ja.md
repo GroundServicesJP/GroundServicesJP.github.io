@@ -27,7 +27,3 @@ date: 2026-03-08
 
 [https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles](https://github.com/GroundServicesJP/GroundServicesJP_GSXProfiles)
 Handler導入ガイド: [GSJP Airport Handlers](/ja/gsx-handlers/)
-
-## Contributors
-
-- ANA7875

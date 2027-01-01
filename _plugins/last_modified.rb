@@ -2,7 +2,8 @@
 #
 #   - The date of the last commit that changed the page. For a page kept in a
 #     folder (pages/airports/<icao>/ja.md, pages/<name>/en.md) a change to the
-#     folder's shared tables, images or GSX profile files counts as well.
+#     folder's shared tables, images, GSX profile files or list of contributors
+#     counts as well.
 #   - A file with changes that are not committed yet (or a copy of the site
 #     without git history) uses the file's own time instead.
 #
@@ -57,7 +58,7 @@ module GSJP
             files << f.delete_prefix(source + "/") if File.file?(f)
           end
         end
-        Dir.glob(File.join(source, File.dirname(path), "gsx-profile*.md")).each do |f|
+        Dir.glob(File.join(source, File.dirname(path), "{gsx-profile*,contributors}.md")).each do |f|
           files << f.delete_prefix(source + "/")
         end
       end

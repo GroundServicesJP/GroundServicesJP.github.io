@@ -56,9 +56,3 @@ JAL480
 ## GSX Pro Profile
 
 {% include_relative gsx-profile.md %}
-
-## Contributors
-
-- Legotatsu
-- ANA7875
-- ろくまる
