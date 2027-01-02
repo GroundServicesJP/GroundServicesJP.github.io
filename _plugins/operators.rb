@@ -30,7 +30,8 @@
 #     when it is left out; the cell stays empty), seasonal, temporary, charter or
 #     suspended;
 #   - no catering column for cargo, nor when no listed airline has a "catering" field
-#     (an airport without catering);
+#     (an airport without catering); no refueling column when no listed airline has a
+#     "refueling" field (an airport without refueling);
 #   - headings and fixed words in the language of the page;
 #   - in red, everything that changed since the file's first version in this format;
 #   - above the tables, the day the airport's file was last changed.
@@ -184,8 +185,8 @@ module Gsjp
       data = airport[:data]
       first = airport[:first]
       listed = data[block].values.select { |entry| entry.is_a?(Hash) && entry["on_page"] != false }
-      catering = !block.end_with?("_cargo") && listed.any? { |entry| entry.key?("catering") }
-      kinds = KINDS.reject { |kind| kind == "catering" && !catering }
+      kinds = KINDS.select { |kind| kind == "ground_handling" || listed.any? { |entry| entry.key?(kind) } }
+      kinds -= ["catering"] if block.end_with?("_cargo")
       rows = data[block].map do |airline, entry|
         raise Error, "#{airport[:file]}: #{block} #{airline} is not an object" unless entry.is_a?(Hash)
         next if entry["on_page"] == false
