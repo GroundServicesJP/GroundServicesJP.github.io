@@ -11,12 +11,19 @@ date: 2026-03-08
 This article contains some of the author’s own research and speculations.
 {: .alert}
 
-## Ground Handling Operators and Spot Information
+## Ground Handling/Refueling Operators
 
-The ramp handling operators shown below are based on the GSX operator list; they may not reflect the actual ramp handling company.
+The operator names in dark text are the ones in the GSX operator list.
 {: .alert}
 
-{% include_relative tables/operators.md %}
+{% operators %}
+
+## SPOT Information
+
+Information may be incomplete or not up to date.
+{: .alert}
+
+{% include_relative tables/spots.md %}
 
 ## GSX Pro Profile
 
