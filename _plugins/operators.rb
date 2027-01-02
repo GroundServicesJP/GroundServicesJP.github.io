@@ -44,7 +44,8 @@
 #     (an airport without catering); no refueling column when no listed airline has a
 #     "refueling" field (an airport without refueling);
 #   - headings and fixed words in the language of the page;
-#   - in red, everything that changed since the file's first version in this format;
+#   - in red, everything that changed since the file's first version in this format
+#     (a change of the company under a logo alone, the irl text, is not marked);
 #   - above the tables, the day the airport's file was last changed.
 #
 # A page that uses the tag also takes the file's last change for its "updated" date.
@@ -213,7 +214,8 @@ module Gsjp
         kinds.each do |kind|
           now = options(entry, kind, "#{airport[:file]}: #{block} #{airline} #{kind}")
           was = before.is_a?(Hash) ? earlier(before, kind) : nil
-          lines = now.map { |option| mark(operator(kind, option), fresh || (was && !was.include?(option))) }
+          # red for a new or changed logo or option text; the company under it (irl) is not compared
+          lines = now.map { |option| mark(operator(kind, option), fresh || (was && was.none? { |old| same_logo?(old, option) })) }
           cells << (lines.size > 1 ? lines.map { |line| "<span class=\"option\">#{line}</span>" }.join : lines.join)
         end
         flies = entry["operation"] || OPERATION.first
@@ -229,6 +231,10 @@ module Gsjp
 
     def h(text)
       CGI.escapeHTML(text.to_s)
+    end
+
+    def same_logo?(one, other)
+      one["code"] == other["code"] && one["text"] == other["text"]
     end
 
     def mark(html, red)
