@@ -95,6 +95,8 @@ module Gsjp
     end
 
     # The file as it was when it first had this format: what red text is compared with.
+    # The first files of format 2 named the companies in one block of the file, not on
+    # each airline; those versions are passed over, or every company would be red.
     def first_version(dir, file)
       (git(dir, "log", "--reverse", "--format=%H", "--", file) || "").split("\n").each do |commit|
         text = git(dir, "show", "#{commit}:#{file}") or next
@@ -103,7 +105,7 @@ module Gsjp
         rescue JSON::ParserError
           next
         end
-        return data if data.is_a?(Hash) && data["format"] == 2
+        return data if data.is_a?(Hash) && data["format"] == 2 && !data.key?("irl_companies")
       end
       nil
     end
@@ -192,8 +194,8 @@ module Gsjp
           unless value.nil? || value.is_a?(String)
             raise Error, "#{airport[:file]}: #{block} #{airline} #{kind} must be a code or null"
           end
-          company = irl(data, entry, kind)
-          changed = fresh || (before.is_a?(Hash) && [value, company] != [before[kind], irl(first, before, kind)])
+          company = irl(entry, kind)
+          changed = fresh || (before.is_a?(Hash) && [value, company] != [before[kind], irl(before, kind)])
           cells << mark(value.nil? ? "" : operator(kind, value, company), changed)
         end
         flies = entry["operation"] || OPERATION.first
@@ -220,19 +222,10 @@ module Gsjp
       name.empty? ? icao : name
     end
 
-    # The company that really does the work for this airline: "irl_<kind>" in its entry.
-    # Files written before that field existed name it once for each code, in
-    # "irl_companies" of the file; that is still read, so red text can compare with a
-    # file's first version.
-    def irl(data, entry, kind)
+    # the company that really does the work for this airline: "irl_<kind>" in its entry
+    def irl(entry, kind)
       own = entry["irl_#{kind}"]
-      return own if own.is_a?(String) && !own.empty?
-
-      code = entry[kind]
-      companies = data.dig("irl_companies", kind)
-      return nil unless code.is_a?(String) && companies.is_a?(Hash)
-
-      companies.find { |key, _| key.casecmp?(code) }&.last
+      own.is_a?(String) && !own.empty? ? own : nil
     end
 
     # the logo's name as the name file writes it ("AAS (Asahi Airport Service)"), or the
