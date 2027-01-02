@@ -7,6 +7,12 @@
 #
 # in ja.md and en.md of an airport. The airport is the page's `icao`.
 #
+# A remark for under the heading of one block is written in the page, before the tag:
+#
+#   {% operators_note domestic_cargo %}
+#   SJO is Yamato Transport.
+#   {% endoperators_note %}
+#
 # The files are not part of this repository. A build reads them from the folder
 # _json_service/ (a copy of GroundServicesJP_JSONService; the workflows fetch it), or
 # from the folder named in the environment variable GSJP_JSON_SERVICE:
@@ -25,6 +31,11 @@
 #   - in an operator cell the name of the logo as the name file writes it, and under
 #     it in small grey print the company that really does the work for that airline,
 #     when its entry names one (irl_ground_handling, irl_catering, irl_refueling);
+#   - when more than one logo serves an airline, so that one has to be chosen, the
+#     field is a list of options ({ "code", "text", "irl" }, the main one first) and
+#     the cell has one line for each: the logo's name, the option's own text as the
+#     file writes it ("text", e.g. what that operator does there) and the company that
+#     does the work ("irl");
 #   - an empty cell for an operator that is not known (null);
 #   - in the last column whether the airline flies here: "operation" is regular (also
 #     when it is left out; the cell stays empty), seasonal, temporary, charter or
@@ -155,7 +166,7 @@ module Gsjp
       end
     end
 
-    def html(icao, lang)
+    def html(icao, lang, notes = {})
       dir = @state[:dir]
       unless File.directory?(dir)
         raise Error, "The airline-operator files are missing. Get them once with: git clone #{SOURCE} #{FOLDER}"
@@ -170,13 +181,17 @@ module Gsjp
       blocks = BLOCKS.keys.select { |block| data[block].is_a?(Hash) }
       raise Error, "#{airport[:file]}: no block of airlines" if blocks.empty?
 
+      stray = notes.keys - blocks
+      raise Error, "{% operators_note %}: #{icao} has no block #{stray.join(', ')}" unless stray.empty?
+
       words = WORDS[lang] || WORDS["en"]
       day = airport[:changed].getlocal(@state[:offset])
       updated = "<p class=\"table-updated\">#{h(words['updated'])} : " \
                 "<time datetime=\"#{day.strftime('%Y-%m-%d')}\">#{day.strftime('%Y.%m.%d')}</time></p>"
       tables = blocks.map do |block|
         heading = blocks.size > 1 ? "### #{BLOCKS[block][lang] || BLOCKS[block]['en']}\n\n" : ""
-        heading + table(airport, block, words)
+        note = notes[block].to_s.empty? ? "" : "#{notes[block]}\n{: .info}\n\n"
+        heading + note + table(airport, block, words)
       end
       ([updated] + tables).join("\n\n")
     end
@@ -196,13 +211,10 @@ module Gsjp
         fresh = first && (!before.is_a?(Hash) || before["on_page"] == false)
         cells = [mark(h(airline_name(block, airline)), fresh)]
         kinds.each do |kind|
-          value = entry[kind]
-          unless value.nil? || value.is_a?(String)
-            raise Error, "#{airport[:file]}: #{block} #{airline} #{kind} must be a code or null"
-          end
-          company = irl(entry, kind)
-          changed = fresh || (before.is_a?(Hash) && [value, company] != [before[kind], irl(before, kind)])
-          cells << mark(value.nil? ? "" : operator(kind, value, company), changed)
+          now = options(entry, kind, "#{airport[:file]}: #{block} #{airline} #{kind}")
+          was = before.is_a?(Hash) ? earlier(before, kind) : nil
+          lines = now.map { |option| mark(operator(kind, option), fresh || (was && !was.include?(option))) }
+          cells << (lines.size > 1 ? lines.map { |line| "<span class=\"option\">#{line}</span>" }.join : lines.join)
         end
         flies = entry["operation"] || OPERATION.first
         unless OPERATION.include?(flies)
@@ -241,13 +253,49 @@ module Gsjp
       own.is_a?(String) && !own.empty? ? own : nil
     end
 
+    # What an entry says about one kind of operator, as a list of options: none when the
+    # operator is not known (null), one for a code, and one for each member when the
+    # field is a list (more than one logo serves the airline; the main one comes first).
+    def options(entry, kind, where)
+      value = entry[kind]
+      case value
+      when nil then []
+      when String then [{ "code" => value, "text" => nil, "irl" => irl(entry, kind) }]
+      when Array
+        raise Error, "#{where} is an empty list" if value.empty?
+        if entry.key?("irl_#{kind}")
+          raise Error, "#{where} is a list: name the company in each option as \"irl\", not in irl_#{kind}"
+        end
+        value.map do |option|
+          unless option.is_a?(Hash) && option["code"].is_a?(String) && !option["code"].empty?
+            raise Error, "#{where}: every option needs a \"code\""
+          end
+          text, company = option["text"], option["irl"]
+          raise Error, "#{where}: an option's \"text\" must be text" unless text.nil? || text.is_a?(String)
+          { "code" => option["code"], "text" => text.to_s.empty? ? nil : text,
+            "irl" => company.is_a?(String) && !company.empty? ? company : nil }
+        end
+      else
+        raise Error, "#{where} must be a code, null or a list of options"
+      end
+    end
+
+    # the same for the file's first version, which is only compared with
+    def earlier(entry, kind)
+      options(entry, kind, "")
+    rescue Error
+      []
+    end
+
     # the logo's name as the name file writes it ("AAS (Asahi Airport Service)"), or the
-    # code when the file has no name for it; under it the company that does the work
-    def operator(kind, code, company)
+    # code when the file has no name for it; after it the option's own text, when it
+    # has one; under it the company that does the work
+    def operator(kind, option)
       names = @state[:operator_names][kind]
-      name = (names.is_a?(Hash) ? names.dig(code.upcase, "name") : nil).to_s
-      name = code if name.empty?
-      company.to_s.empty? ? h(name) : "#{h(name)}<span class=\"irl\">#{h(company)}</span>"
+      name = (names.is_a?(Hash) ? names.dig(option["code"].upcase, "name") : nil).to_s
+      name = option["code"] if name.empty?
+      text = option["text"] ? "#{h(name)}: #{h(option['text'])}" : h(name)
+      option["irl"].to_s.empty? ? text : "#{text}<span class=\"irl\">#{h(option['irl'])}</span>"
     end
 
     class Tag < Liquid::Tag
@@ -256,15 +304,35 @@ module Gsjp
         icao = page["icao"].to_s.upcase
         raise Error, "#{page['path']}: {% operators %} needs the page's \"icao\"" if icao.empty?
 
-        Operators.html(icao, page["lang"].to_s)
+        notes = (context.registers[:operator_notes] || {})[page["path"]] || {}
+        Operators.html(icao, page["lang"].to_s, notes)
       rescue Error => e
         raise Jekyll::Errors::FatalException, "Operator tables: #{e.message}"
+      end
+    end
+
+    # keeps a remark for the tag that follows it in the same page; prints nothing itself
+    class Note < Liquid::Block
+      def initialize(tag_name, markup, tokens)
+        super
+        @block = markup.strip
+      end
+
+      def render(context)
+        unless BLOCKS.key?(@block)
+          raise Jekyll::Errors::FatalException,
+                "Operator tables: {% operators_note %} needs one of #{BLOCKS.keys.join(', ')}"
+        end
+        page = context.registers[:page]
+        ((context.registers[:operator_notes] ||= {})[page["path"]] ||= {})[@block] = super.to_s.strip
+        ""
       end
     end
   end
 end
 
 Liquid::Template.register_tag("operators", Gsjp::Operators::Tag)
+Liquid::Template.register_tag("operators_note", Gsjp::Operators::Note)
 
 # after _plugins/last_modified.rb, which sets the date this one may move forward
 Jekyll::Hooks.register :site, :post_read, priority: :low do |site|

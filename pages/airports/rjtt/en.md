@@ -128,22 +128,16 @@ Pilots shall taxi along the **<mark>yellow dashed lines</mark>** to the taxiway 
 
 ## Ground Handling/Catering Operators
 
-### Domestic Passenger
-
-{% include_relative tables/operators-domestic-passenger.md %}
-
-### International Passenger
-
 Information may be incomplete or not up to date.
 Airlines may use a mixture of ground handling companies.
-The ramp handling operators shown below are based on the GSX operator list; they may not reflect the actual ramp handling company.
+The operator names in dark text are the ones in the GSX operator list.
 {: .alert}
 
-{% include_relative tables/operators-international-passenger.md %}
+{% operators_note domestic_cargo %}
+SJO is Yamato Transport's freighter service.
+{% endoperators_note %}
 
-### Domestic Cargo
-
-{% include_relative tables/operators-domestic-cargo.md %}
+{% operators %}
 
 ## SPOT Information
 

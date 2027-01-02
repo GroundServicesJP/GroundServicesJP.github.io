@@ -132,23 +132,16 @@ Tokyo Ground
 
 ## グラハン/ケータリング業者
 
-### 国内旅客線
-
-{% include_relative tables/operators-domestic-passenger.md %}
-
-### 国際旅客線
-
 情報は最新でない、もしくは完全でない可能性があります。
-航空会社によっては、グランドハンドリング(以下GH)業者が混在している場合があります。
-GH業者は、GSXで用意されているオペレーターに基づいて設定されているため
-実際にGHを行っている業者とは異なる場合があります。
+航空会社によっては、グランドハンドリング業者が混在している場合があります。
+黒い文字の業者名は、GSXで用意されているオペレーターの名称です。
 {: .alert}
 
-{% include_relative tables/operators-international-passenger.md %}
+{% operators_note domestic_cargo %}
+SJOはヤマト運輸の貨物専用機です。
+{% endoperators_note %}
 
-### 国内貨物便
-
-{% include_relative tables/operators-domestic-cargo.md %}
+{% operators %}
 
 ## スポット情報
 
