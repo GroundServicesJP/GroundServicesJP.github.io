@@ -40,13 +40,19 @@ Nakashibetsu Radio
 : ANA9418, Nakashibetsu Radio, Roger. RWY26, wind 200 at 6, temperature 25, QNH 2997, commence pushback.
 {: .tower}
 
-## グランドハンドリング業者/スポット情報
+## グランドハンドリング/給油業者
 
-グラハン業者は、GSXで用意されているオペレーターに基づいて設定されているため
-実際にGHを行っている業者とは異なる場合があります。
+黒い文字の業者名は、GSXで用意されているオペレーターの名称です。
 {: .alert}
 
-{% include_relative tables/operators.md %}
+{% operators %}
+
+## スポット情報
+
+情報は最新でない、もしくは完全でない可能性があります。
+{: .alert}
+
+{% include_relative tables/spots.md %}
 
 ## GSX Pro Profile
 

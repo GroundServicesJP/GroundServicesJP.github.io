@@ -37,12 +37,19 @@ Nakashibetsu Radio
 : ANA9418, Nakashibetsu Radio, Roger. RWY26, wind 200 at 6, temperature 25, QNH 2997, commence pushback.
 {: .tower}
 
-## Ground Handling Operators and Spot Information
+## Ground Handling/Refueling Operators
 
-The ramp handling operators shown below are based on the GSX operator list; they may not reflect the actual ramp handling company.
+The operator names in dark text are the ones in the GSX operator list.
 {: .alert}
 
-{% include_relative tables/operators.md %}
+{% operators %}
+
+## SPOT Information
+
+Information may be incomplete or not up to date.
+{: .alert}
+
+{% include_relative tables/spots.md %}
 
 ## GSX Pro Profile
 
