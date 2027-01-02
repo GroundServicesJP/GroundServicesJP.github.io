@@ -23,7 +23,7 @@ ja:
   search_none: "該当するページはありません。"
   search_error: "検索データを読み込めませんでした。"
   search_noscript: "検索には JavaScript が必要です。"
-  table_filter: "表を絞り込む"            # the field above every table (assets/js/site.js)
+  table_filter: "表を絞り込む"            # the field above operator and spot tables (assets/js/site.js)
   table_filter_none: "該当する行はありません。"
   profile:                       # headings of a profile's opening sections (_includes/gsx-profile.html)
     summary: "Summary"

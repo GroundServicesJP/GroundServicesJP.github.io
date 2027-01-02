@@ -47,8 +47,9 @@
     }
   });
 
-  /* Wide tables scroll sideways inside their own box. A field above each table takes
-     keywords and leaves the rows that have them all. */
+  /* Wide tables scroll sideways inside their own box. The operator and spot tables
+     (marked by _plugins/operators.rb and _plugins/table_filter.rb) get a field above
+     them that takes keywords and leaves the rows that have them all. */
   function plain(text) {
     text = text.toLowerCase();
     return text.normalize ? text.normalize("NFKC") : text;   // full-width letters and digits match plain ones
@@ -58,6 +59,7 @@
     table.parentNode.insertBefore(box, table);
     box.appendChild(table);
 
+    if (!table.classList.contains("operators") && !(table.closest && table.closest(".filter-rows"))) { return; }
     var rows = $$("tbody > tr", table);
     if (!rows.length || $("[rowspan]", table)) { return; }   // cells that span rows cannot lose a row
     var input = el("input", "table-filter");

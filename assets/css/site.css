@@ -185,7 +185,7 @@ svg { width: 1em; height: 1em; vertical-align: -.125em; }
 .article table { border-collapse: collapse; margin: 0 0 1.8em; line-height: 1.8; }
 .article .table-scroll { overflow-x: auto; margin-bottom: 1.8em; }
 .article .table-scroll table { margin: 0; }
-/* The field above a table that leaves the rows with the typed keywords (site.js). */
+/* The field above an operator or spot table that leaves the rows with the typed keywords (site.js). */
 .article .table-filter { display: block; width: 260px; max-width: 100%; margin: 0 0 6px; padding: 5px 10px; border: 2px solid rgba(153, 153, 153, .4); border-radius: 2px; background: #fff; font-size: .8em; line-height: 1.45; }
 .article .table-filter + .table-scroll:has(+ .table-filter-none:not([hidden])) { margin-bottom: .4em; }
 .article p.table-filter-none { margin: 0 0 1.8em; font-size: .8em; color: var(--muted); }
