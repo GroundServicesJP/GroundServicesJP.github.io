@@ -14,11 +14,14 @@
 #   airline_operator_corr_dicts/<airport>-operator-corr-dict.json   the airport's airlines (format 2)
 #   reference/gsx_operator_code_names.json                          operator code -> name on the logo
 #   reference/airline_domestic_names.json                           airline ICAO code -> name used in Japan
+#   reference/airline_iata_codes.json                               airline ICAO code -> IATA code
 #
 # What a table shows:
 #   - one table per block of the file (domestic / international x passenger / cargo),
 #     with a heading above each when the airport has more than one;
 #   - one airline per row; airlines marked "on_page": false are left out;
+#   - in an international block an airline is written ICAO/IATA ("EOK/RF"), in a
+#     domestic block by its name in Japan;
 #   - in an operator cell the name of the logo as the name file writes it, and under
 #     it in small grey print the company that really does the work for that airline,
 #     when its entry names one (irl_ground_handling, irl_catering, irl_refueling);
@@ -46,6 +49,7 @@ module Gsjp
     AIRPORT_FILES = "airline_operator_corr_dicts/*.json"
     OPERATOR_NAMES = "reference/gsx_operator_code_names.json"
     AIRLINE_NAMES = "reference/airline_domestic_names.json"
+    IATA_CODES = "reference/airline_iata_codes.json"
     TAG = /\{%-?\s*operators\s*-?%\}/.freeze
 
     BLOCKS = {
@@ -125,6 +129,7 @@ module Gsjp
 
       @state[:operator_names] = read_json(File.join(dir, OPERATOR_NAMES))
       @state[:airline_names] = read_json(File.join(dir, AIRLINE_NAMES)).fetch("airlines", {})
+      @state[:iata] = read_json(File.join(dir, IATA_CODES)).fetch("airlines", {})
       Dir.glob(File.join(dir, AIRPORT_FILES)).sort.each do |path|
         data = read_json(path)
         next unless data.is_a?(Hash) && data["format"] == 2 # files in the earlier format have no tables
@@ -188,7 +193,7 @@ module Gsjp
         before = first && first.dig(block, airline)
         # an airline that was not in the table at first: the whole row is red
         fresh = first && (!before.is_a?(Hash) || before["on_page"] == false)
-        cells = [mark(h(airline_name(airline)), fresh)]
+        cells = [mark(h(airline_name(block, airline)), fresh)]
         kinds.each do |kind|
           value = entry[kind]
           unless value.nil? || value.is_a?(String)
@@ -217,7 +222,14 @@ module Gsjp
       red ? "<span class=\"red\">#{html}</span>" : html
     end
 
-    def airline_name(icao)
+    def airline_name(block, icao)
+      if block.start_with?("international_")
+        iata = @state[:iata].dig(icao.upcase, "iata").to_s
+        raise Error, "#{IATA_CODES} has no IATA code for #{icao}" if iata.empty?
+
+        return "#{icao}/#{iata}"
+      end
+
       name = @state[:airline_names].dig(icao.upcase, "name").to_s
       name.empty? ? icao : name
     end
