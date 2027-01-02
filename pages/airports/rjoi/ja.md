@@ -24,6 +24,13 @@ GSXの仕様上、小型機の駐機位置と分けて設定することが不�
 当プロファイルでは上記タイプの駐機位置の設定を行っていません。
 {: .info}
 
+## グランドハンドリング/給油業者
+
+黒い文字の業者名は、GSXで用意されているオペレーターの名称です。
+{: .alert}
+
+{% operators %}
+
 ## GSX Pro Profile
 
 {% include_relative gsx-profile.md %}

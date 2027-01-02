@@ -22,6 +22,13 @@ For SPOT 1, heavy aircraft shall park along the slant line. Please also refer to
 The GSJP profile does not support this operation.
 {: .info}
 
+## Ground Handling/Refueling Operators
+
+The operator names in dark text are the ones in the GSX operator list.
+{: .alert}
+
+{% operators %}
+
 ## GSX Pro Profile
 
 {% include_relative gsx-profile.md %}
