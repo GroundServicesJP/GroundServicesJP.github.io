@@ -24,7 +24,10 @@
 #     (irl_companies), when the file names one;
 #   - an empty cell for an operator that is not known (null);
 #   - in the last column whether the airline flies here: "operation" is regular (also
-#     when it is left out; the cell stays empty), seasonal, temporary or suspended;
+#     when it is left out; the cell stays empty), seasonal, temporary, charter or
+#     suspended;
+#   - no catering column for cargo, nor when no listed airline has a "catering" field
+#     (an airport without catering);
 #   - headings and fixed words in the language of the page;
 #   - in red, everything that changed since the file's first version in this format;
 #   - above the tables, the day the airport's file was last changed.
@@ -52,17 +55,17 @@ module Gsjp
       "international_cargo" => { "ja" => "国際貨物便", "en" => "International Cargo" }
     }.freeze
     KINDS = %w[ground_handling catering refueling].freeze
-    OPERATION = %w[regular seasonal temporary suspended].freeze # the first one is meant when the field is left out
+    OPERATION = %w[regular seasonal temporary charter suspended].freeze # the first one is meant when the field is left out
     WORDS = {
       "ja" => {
         "airline" => "航空会社", "ground_handling" => "グラハン", "catering" => "機内食", "refueling" => "給油",
         "operation" => "運航状況", "updated" => "更新日",
-        "regular" => "", "seasonal" => "季節運航", "temporary" => "臨時便", "suspended" => "運航休止"
+        "regular" => "", "seasonal" => "季節運航", "temporary" => "臨時便", "charter" => "チャーター", "suspended" => "運航休止"
       },
       "en" => {
         "airline" => "Airline", "ground_handling" => "Ground Handling", "catering" => "Catering", "refueling" => "Refueling",
         "operation" => "Status", "updated" => "Updated",
-        "regular" => "", "seasonal" => "Seasonal", "temporary" => "Temporary Flight", "suspended" => "Suspended"
+        "regular" => "", "seasonal" => "Seasonal", "temporary" => "Temporary Flight", "charter" => "Charter", "suspended" => "Suspended"
       }
     }.freeze
 
@@ -173,7 +176,9 @@ module Gsjp
     def table(airport, block, words)
       data = airport[:data]
       first = airport[:first]
-      kinds = KINDS.reject { |kind| kind == "catering" && block.end_with?("_cargo") }
+      listed = data[block].values.select { |entry| entry.is_a?(Hash) && entry["on_page"] != false }
+      catering = !block.end_with?("_cargo") && listed.any? { |entry| entry.key?("catering") }
+      kinds = KINDS.reject { |kind| kind == "catering" && !catering }
       rows = data[block].map do |airline, entry|
         raise Error, "#{airport[:file]}: #{block} #{airline} is not an object" unless entry.is_a?(Hash)
         next if entry["on_page"] == false
