@@ -28,6 +28,14 @@ jobs:
         with:
           fetch-depth: 0              # _plugins/last_modified.rb reads the history
           persist-credentials: false
+      # the airline-operator files that _plugins/operators.rb prints as tables, with
+      # their history: red text is what changed since a file's first version
+      - uses: actions/checkout@v4
+        with:
+          repository: GroundServicesJP/GroundServicesJP_JSONService
+          path: _json_service
+          fetch-depth: 0
+          persist-credentials: false
       # _plugins/linkcards.rb shrinks the link cards' pictures with it. Without it the
       # site is still built, with the pictures as large as the other websites serve them.
       - name: ImageMagick

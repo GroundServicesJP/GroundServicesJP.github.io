@@ -1,0 +1,259 @@
+# frozen_string_literal: true
+
+# Prints an airport's operator tables (ground handling, catering, refueling) from the
+# airline-operator file of the JSON Service repository, with the tag
+#
+#   {% operators %}
+#
+# in ja.md and en.md of an airport. The airport is the page's `icao`.
+#
+# The files are not part of this repository. A build reads them from the folder
+# _json_service/ (a copy of GroundServicesJP_JSONService; the workflows fetch it), or
+# from the folder named in the environment variable GSJP_JSON_SERVICE:
+#
+#   airline_operator_corr_dicts/<airport>-operator-corr-dict.json   the airport's airlines (format 2)
+#   reference/gsx_operator_code_names.json                          operator code -> name on the logo
+#   reference/airline_domestic_names.json                           airline ICAO code -> name used in Japan
+#
+# What a table shows:
+#   - one table per block of the file (domestic / international x passenger / cargo),
+#     with a heading above each when the airport has more than one;
+#   - one airline per row; airlines marked "on_page": false are left out;
+#   - in an operator cell the name of the logo as the name file writes it, and under
+#     it in small grey print the company that really does the work at this airport
+#     (irl_companies), when the file names one;
+#   - an empty cell for an operator that is not known (null);
+#   - in the last column whether the airline flies here: "operation" is regular (also
+#     when it is left out; the cell stays empty), seasonal, temporary or suspended;
+#   - headings and fixed words in the language of the page;
+#   - in red, everything that changed since the file's first version in this format;
+#   - above the tables, the day the airport's file was last changed.
+#
+# A page that uses the tag also takes the file's last change for its "updated" date.
+# The build stops when the folder, the airport's file or one of its values is wrong.
+require "cgi"
+require "json"
+require "open3"
+require "time"
+
+module Gsjp
+  module Operators
+    FOLDER = "_json_service"
+    SOURCE = "https://github.com/GroundServicesJP/GroundServicesJP_JSONService"
+    AIRPORT_FILES = "airline_operator_corr_dicts/*.json"
+    OPERATOR_NAMES = "reference/gsx_operator_code_names.json"
+    AIRLINE_NAMES = "reference/airline_domestic_names.json"
+    TAG = /\{%-?\s*operators\s*-?%\}/.freeze
+
+    BLOCKS = {
+      "domestic_passenger" => { "ja" => "国内旅客線", "en" => "Domestic Passenger" },
+      "international_passenger" => { "ja" => "国際旅客線", "en" => "International Passenger" },
+      "domestic_cargo" => { "ja" => "国内貨物便", "en" => "Domestic Cargo" },
+      "international_cargo" => { "ja" => "国際貨物便", "en" => "International Cargo" }
+    }.freeze
+    KINDS = %w[ground_handling catering refueling].freeze
+    OPERATION = %w[regular seasonal temporary suspended].freeze # the first one is meant when the field is left out
+    WORDS = {
+      "ja" => {
+        "airline" => "航空会社", "ground_handling" => "グラハン", "catering" => "機内食", "refueling" => "給油",
+        "operation" => "運航状況", "updated" => "更新日",
+        "regular" => "", "seasonal" => "季節運航", "temporary" => "臨時便", "suspended" => "運航休止"
+      },
+      "en" => {
+        "airline" => "Airline", "ground_handling" => "Ground Handling", "catering" => "Catering", "refueling" => "Refueling",
+        "operation" => "Status", "updated" => "Updated",
+        "regular" => "", "seasonal" => "Seasonal", "temporary" => "Temporary Flight", "suspended" => "Suspended"
+      }
+    }.freeze
+
+    class Error < StandardError; end
+
+    class << self
+      attr_reader :state
+    end
+
+    module_function
+
+    def folder(site)
+      File.expand_path(ENV["GSJP_JSON_SERVICE"].to_s.empty? ? FOLDER : ENV["GSJP_JSON_SERVICE"], site.source)
+    end
+
+    def read_json(path)
+      JSON.parse(File.read(path, encoding: "bom|utf-8"))
+    rescue JSON::ParserError => e
+      raise Error, "#{path} is not valid JSON: #{e.message}"
+    end
+
+    def git(dir, *args)
+      out, status = Open3.capture2("git", "-C", dir, "-c", "core.quotepath=off", *args, err: File::NULL)
+      status.success? ? out.force_encoding("UTF-8") : nil
+    rescue SystemCallError
+      nil
+    end
+
+    # The file as it was when it first had this format: what red text is compared with.
+    def first_version(dir, file)
+      (git(dir, "log", "--reverse", "--format=%H", "--", file) || "").split("\n").each do |commit|
+        text = git(dir, "show", "#{commit}:#{file}") or next
+        data = begin
+          JSON.parse(text.sub(/\A\uFEFF/, ""))
+        rescue JSON::ParserError
+          next
+        end
+        return data if data.is_a?(Hash) && data["format"] == 2
+      end
+      nil
+    end
+
+    # The time of the file's last change: its last commit, or the file's own time
+    # when it has changes that are not committed (or the folder has no history).
+    def changed_at(dir, file)
+      clean = git(dir, "status", "--porcelain", "--", file)
+      stamp = clean && clean.strip.empty? ? git(dir, "log", "-1", "--format=%cI", "--", file).to_s.strip : ""
+      stamp.empty? ? File.mtime(File.join(dir, file)) : Time.iso8601(stamp)
+    end
+
+    def load(site)
+      dir = folder(site)
+      @state = { dir: dir, airports: {}, offset: site.config["time_offset"] || "+09:00" }
+      return unless File.directory?(dir)
+
+      @state[:operator_names] = read_json(File.join(dir, OPERATOR_NAMES))
+      @state[:airline_names] = read_json(File.join(dir, AIRLINE_NAMES)).fetch("airlines", {})
+      Dir.glob(File.join(dir, AIRPORT_FILES)).sort.each do |path|
+        data = read_json(path)
+        next unless data.is_a?(Hash) && data["format"] == 2 # files in the earlier format have no tables
+
+        file = path.delete_prefix("#{dir}/")
+        icao = data["airport"].to_s.upcase
+        raise Error, "#{file}: \"airport\" is missing" if icao.empty?
+        raise Error, "#{file}: #{icao} already has the file #{@state[:airports][icao][:file]}" if @state[:airports].key?(icao)
+
+        @state[:airports][icao] = { file: file, data: data, first: first_version(dir, file), changed: changed_at(dir, file) }
+      end
+    end
+
+    # the "updated" date of the pages that print the tables
+    def date_pages(site)
+      site.pages.each do |page|
+        airport = @state[:airports][page.data["icao"].to_s.upcase]
+        next unless airport && page.content.to_s.match?(TAG)
+
+        changed = airport[:changed].getlocal(@state[:offset])
+        page.data["last_modified"] = [page.data["last_modified"], changed].compact.max
+      end
+    end
+
+    def html(icao, lang)
+      dir = @state[:dir]
+      unless File.directory?(dir)
+        raise Error, "The airline-operator files are missing. Get them once with: git clone #{SOURCE} #{FOLDER}"
+      end
+      airport = @state[:airports][icao] or
+        raise Error, "No airline-operator file in format 2 says \"airport\": \"#{icao}\" (#{AIRPORT_FILES})"
+
+      data = airport[:data]
+      unknown = data.keys.select { |key| key.end_with?("_passenger", "_cargo") } - BLOCKS.keys
+      raise Error, "#{airport[:file]}: unknown block #{unknown.join(', ')}" unless unknown.empty?
+
+      blocks = BLOCKS.keys.select { |block| data[block].is_a?(Hash) }
+      raise Error, "#{airport[:file]}: no block of airlines" if blocks.empty?
+
+      words = WORDS[lang] || WORDS["en"]
+      day = airport[:changed].getlocal(@state[:offset])
+      updated = "<p class=\"table-updated\">#{h(words['updated'])} : " \
+                "<time datetime=\"#{day.strftime('%Y-%m-%d')}\">#{day.strftime('%Y.%m.%d')}</time></p>"
+      tables = blocks.map do |block|
+        heading = blocks.size > 1 ? "### #{BLOCKS[block][lang] || BLOCKS[block]['en']}\n\n" : ""
+        heading + table(airport, block, words)
+      end
+      ([updated] + tables).join("\n\n")
+    end
+
+    def table(airport, block, words)
+      data = airport[:data]
+      first = airport[:first]
+      kinds = KINDS.reject { |kind| kind == "catering" && block.end_with?("_cargo") }
+      rows = data[block].map do |airline, entry|
+        raise Error, "#{airport[:file]}: #{block} #{airline} is not an object" unless entry.is_a?(Hash)
+        next if entry["on_page"] == false
+
+        before = first && first.dig(block, airline)
+        # an airline that was not in the table at first: the whole row is red
+        fresh = first && (!before.is_a?(Hash) || before["on_page"] == false)
+        cells = [mark(h(airline_name(airline)), fresh)]
+        kinds.each do |kind|
+          value = entry[kind]
+          unless value.nil? || value.is_a?(String)
+            raise Error, "#{airport[:file]}: #{block} #{airline} #{kind} must be a code or null"
+          end
+          changed = fresh || (before.is_a?(Hash) && [value, irl(data, kind, value)] != [before[kind], irl(first, kind, before[kind])])
+          cells << mark(value.nil? ? "" : operator(data, kind, value), changed)
+        end
+        flies = entry["operation"] || OPERATION.first
+        unless OPERATION.include?(flies)
+          raise Error, "#{airport[:file]}: #{block} #{airline} operation must be one of #{OPERATION.join(', ')}"
+        end
+        cells << mark(h(words[flies]), fresh || (before.is_a?(Hash) && flies != (before["operation"] || OPERATION.first)))
+        "<tr>#{cells.map { |cell| "<td>#{cell}</td>" }.join}</tr>"
+      end.compact
+      head = (["airline"] + kinds + ["operation"]).map { |word| "<th>#{h(words[word])}</th>" }.join
+      "<table class=\"operators\">\n<thead>\n<tr>#{head}</tr>\n</thead>\n<tbody>\n#{rows.join("\n")}\n</tbody>\n</table>"
+    end
+
+    def h(text)
+      CGI.escapeHTML(text.to_s)
+    end
+
+    def mark(html, red)
+      red ? "<span class=\"red\">#{html}</span>" : html
+    end
+
+    def airline_name(icao)
+      name = @state[:airline_names].dig(icao.upcase, "name").to_s
+      name.empty? ? icao : name
+    end
+
+    # the company that really does the work at this airport, if the file names one
+    def irl(data, kind, code)
+      return nil unless data && code.is_a?(String)
+
+      companies = data.dig("irl_companies", kind)
+      companies.is_a?(Hash) ? companies.find { |key, _| key.casecmp?(code) }&.last : nil
+    end
+
+    # the logo's name as the name file writes it ("AAS (Asahi Airport Service)"), or the
+    # code when the file has no name for it
+    def operator(data, kind, code)
+      names = @state[:operator_names][kind]
+      name = (names.is_a?(Hash) ? names.dig(code.upcase, "name") : nil).to_s
+      name = code if name.empty?
+      under = irl(data, kind, code).to_s
+      under.empty? ? h(name) : "#{h(name)}<span class=\"irl\">#{h(under)}</span>"
+    end
+
+    class Tag < Liquid::Tag
+      def render(context)
+        page = context.registers[:page]
+        icao = page["icao"].to_s.upcase
+        raise Error, "#{page['path']}: {% operators %} needs the page's \"icao\"" if icao.empty?
+
+        Operators.html(icao, page["lang"].to_s)
+      rescue Error => e
+        raise Jekyll::Errors::FatalException, "Operator tables: #{e.message}"
+      end
+    end
+  end
+end
+
+Liquid::Template.register_tag("operators", Gsjp::Operators::Tag)
+
+# after _plugins/last_modified.rb, which sets the date this one may move forward
+Jekyll::Hooks.register :site, :post_read, priority: :low do |site|
+  begin
+    Gsjp::Operators.load(site)
+  rescue Gsjp::Operators::Error => e
+    raise Jekyll::Errors::FatalException, "Operator tables: #{e.message}"
+  end
+  Gsjp::Operators.date_pages(site)
+end

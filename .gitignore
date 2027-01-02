@@ -6,6 +6,10 @@ _site/
 vendor/
 .bundle/
 
+# The airline-operator files of the JSON Service repository (_plugins/operators.rb):
+# a copy of another repository, fetched by the workflows
+_json_service/
+
 # Files that operating systems and editors leave behind
 Thumbs.db
 desktop.ini
