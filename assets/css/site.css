@@ -250,7 +250,7 @@ html:not(.js) .article table { display: block; overflow-x: auto; }
 
 /* Link card, button */
 /* The card is 320px wide and centred: picture on top, then title, description and the site's name. */
-.linkcard-wrap { width: 320px; max-width: 100%; margin-left: auto; margin-right: auto; }
+.linkcard-wrap { width: 70%; max-width: 100%; margin-left: auto; margin-right: auto; }
 .linkcard { display: block; overflow: hidden; border-radius: 4px; background: rgba(255, 255, 255, .2); box-shadow: var(--lift); color: var(--text); text-decoration: none; line-height: 1.6; }
 .linkcard:hover { background: #f5f8fa; color: var(--text); opacity: 1; }
 .linkcard span { display: block; }
@@ -260,6 +260,16 @@ html:not(.js) .article table { display: block; overflow-x: auto; }
 .linkcard-title { margin-bottom: .2em; font-weight: 700; }
 .linkcard .linkcard-desc { font-size: .8em; }
 .linkcard-domain { margin-top: 6px; font-size: 12px; opacity: .7; }
+/* On wide screens a card with a picture is flat: the picture fills the left half, the text the right half. */
+@media (min-width: 601px) {
+  .linkcard.has-thumb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .linkcard.has-thumb .linkcard-thumb { position: relative; aspect-ratio: 16 / 9; }
+  .linkcard.has-thumb .linkcard-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+  .linkcard.has-thumb .linkcard-text { align-self: center; padding: 12px 18px; }
+  .linkcard.has-thumb .linkcard-title, .linkcard.has-thumb .linkcard-desc { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .linkcard.has-thumb .linkcard-title { -webkit-line-clamp: 2; line-clamp: 2; }
+  .linkcard.has-thumb .linkcard-desc { -webkit-line-clamp: 3; line-clamp: 3; }
+}
 .article a.btn { display: block; position: relative; width: fit-content; min-width: 50%; max-width: 100%; margin: 0; padding: 14px 40px; border: 2px solid transparent; border-radius: 99px; background: #5c6bc0; color: #fff; font-weight: 700; line-height: 1.5; text-align: center; text-decoration: none; box-shadow: var(--lift); }
 .article a.btn::after { content: ""; position: absolute; right: 20px; top: 50%; width: 8px; height: 8px; border: solid #fff; border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
 .article a.btn:hover { color: #fff; }
@@ -269,7 +279,7 @@ html:not(.js) .article table { display: block; overflow-x: auto; }
 .embed-video iframe, .embed-map iframe { display: block; width: 100%; height: 100%; border: 0; }
 .embed-map { width: 100%; margin-left: auto; margin-right: auto; border: 2px solid #999; }
 .article .twitter-tweet:not(.twitter-tweet-rendered) { margin-left: 0; margin-right: 0; margin-bottom: 1.8em; }
-.article .twitter-tweet .linkcard-wrap { margin-bottom: 0; }
+.article .twitter-tweet .linkcard-wrap { width: 320px; margin-bottom: 0; }
 
 /* Table of contents */
 .toc { width: 80%; margin: 0 auto 1.62em; padding: .9em 1.35em 1.35em; border-top: 4px solid #ccc; border-radius: 4px; background: rgba(255, 255, 255, .2); box-shadow: 0 2px 1px -1px rgba(0, 0, 0, .2), 0 1px 1px 0 rgba(0, 0, 0, .14), 0 1px 3px 0 rgba(0, 0, 0, .12); }
@@ -398,6 +408,7 @@ mark { background: rgba(255, 235, 59, .6); color: inherit; }
   .article h2 { font-size: 1.3em; }
   .article h3 { font-size: 1.15em; }
   .article th, .article td { padding: .4em; font-size: .8em; min-width: 3.5em; }   /* tables in small print, so more columns fit */
+  .linkcard-wrap { width: 100%; }
   .article table.operators { font-size: 1em; }   /* its cells are already in small print here */
   .article table.operators th, .article table.operators td { padding: .4em; }
   .toc { width: 100%; }
