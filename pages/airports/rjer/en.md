@@ -38,12 +38,22 @@ We also have a reference video.
 
 {% include youtube.html id="EyfZq5Vb9zA" start="138" %}
 
-## Ground Handling Operators and Spot Information
+## Ground Handling Operators
 
-The ramp handling operators shown below are based on the GSX operator list; they may not reflect the actual ramp handling company.
+The operator names in dark text are the ones in the GSX operator list.
 {: .alert}
 
-{% include_relative tables/operators.md %}
+There is no refueling at this airport. Aircraft shall take fuel for the return trip before departing for Rishiri.
+{: .alert}
+
+{% operators %}
+
+## SPOT Information
+
+Information may be incomplete or not up to date.
+{: .alert}
+
+{% include_relative tables/spots.md %}
 
 ## GSX Pro Profile
 

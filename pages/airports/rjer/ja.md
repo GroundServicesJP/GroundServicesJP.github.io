@@ -40,13 +40,22 @@ Rishiri Radio
 
 {% include youtube.html id="EyfZq5Vb9zA" start="138" %}
 
-## グランドハンドリング業者/スポット情報
+## グランドハンドリング業者
 
-グラハン業者は、GSXで用意されているオペレーターに基づいて設定されているため
-実際にGHを行っている業者とは異なる場合があります。
+黒い文字の業者名は、GSXで用意されているオペレーターの名称です。
 {: .alert}
 
-{% include_relative tables/operators.md %}
+この空港では給油ができません。利尻へ向けて出発する前に、復路分の燃料を搭載してください。
+{: .alert}
+
+{% operators %}
+
+## スポット情報
+
+情報は最新でない、もしくは完全でない可能性があります。
+{: .alert}
+
+{% include_relative tables/spots.md %}
 
 ## GSX Pro Profile
 
