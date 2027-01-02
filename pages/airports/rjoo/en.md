@@ -253,12 +253,12 @@ The turning direction is determined by the obstacles surrounding the aircraft to
 
 For self taxi-out operations, pilots do not need to request engine startup with the ATC and shall request taxi clearance **after engine startup** in the spot.
 
-## Ground Handling/Catering Operators
+## Ground Handling/Catering/Refueling Operators
 
-The ground handling operators shown below are based on the GSX operator list; they may not reflect the actual ground handling company.
+The operator names in dark text are the ones in the GSX operator list.
 {: .alert}
 
-{% include_relative tables/operators.md %}
+{% operators %}
 
 All airlines are served by [AAS](https://www.aas.co.jp/) (Asahi Airport Service), not to be confused with [AASC](https://www.aascatering.co.jp/html/home2.html) (AAS Catering) servicing international airlines at Kansai International Airport.
 

@@ -75,8 +75,8 @@ svg { width: 1em; height: 1em; vertical-align: -.125em; }
 
 /* Columns */
 .wrap {
-  display: grid; grid-template-columns: minmax(0, 800px) 336px; justify-content: center;
-  gap: 70px; max-width: 1240px; margin: 0 auto; padding: 62px 16px 72px;
+  display: grid; grid-template-columns: minmax(0, 860px) 300px; justify-content: center;
+  gap: 48px; max-width: 1240px; margin: 0 auto; padding: 62px 16px 72px;
 }
 .main { min-width: 0; }
 /* a page with "wide: true" has no side column */
@@ -185,12 +185,22 @@ svg { width: 1em; height: 1em; vertical-align: -.125em; }
 .article table { border-collapse: collapse; margin: 0 0 1.8em; line-height: 1.8; }
 .article .table-scroll { overflow-x: auto; margin-bottom: 1.8em; }
 .article .table-scroll table { margin: 0; }
+/* The field above an operator or spot table that leaves the rows with the typed keywords (site.js). */
+.article .table-filter { display: block; width: 260px; max-width: 100%; margin: 0 0 6px; padding: 5px 10px; border: 2px solid rgba(153, 153, 153, .4); border-radius: 2px; background: #fff; font-size: .8em; line-height: 1.45; }
+.article .table-filter + .table-scroll:has(+ .table-filter-none:not([hidden])) { margin-bottom: .4em; }
+.article p.table-filter-none { margin: 0 0 1.8em; font-size: .8em; color: var(--muted); }
 html:not(.js) .article table { display: block; overflow-x: auto; }
 .article th, .article td { border: 1px solid var(--text); padding: 9px; vertical-align: middle; min-width: 4.5em; }
 .article th { font-weight: 700; text-align: center; }
 /* Rows after the header alternate white / grey, so long tables are easy to follow. */
 .article tbody tr:nth-child(odd) { background: #fff; }
 .article tbody tr:nth-child(even) { background: #efefef; }
+/* Operator tables (_plugins/operators.rb): the company that does the work, under the logo's name. */
+.article table.operators { width: 100%; font-size: .85em; line-height: 1.6; }
+.article table.operators th, .article table.operators td { padding: 7px 9px; }
+.article td .irl { display: block; font-size: .8em; line-height: 1.4; color: #6b6b6b; }
+.article td span.red .irl { color: inherit; }
+.article p.table-updated { margin: 0 0 .3em; font-size: .75em; text-align: right; color: var(--muted); }
 .article table.center td { text-align: center; }
 .article table.fixed { table-layout: fixed; width: 100%; min-width: 480px; }
 .article p.caption { margin-top: -1.4em; font-size: .8em; text-align: center; color: var(--muted); }
@@ -335,7 +345,7 @@ mark { background: rgba(255, 235, 59, .6); color: inherit; }
   .global-nav > .menu > li > a { padding-left: 11px; padding-right: 11px; font-size: 15px; }
 }
 @media (max-width: 1100px) {
-  .wrap { grid-template-columns: minmax(0, 800px); gap: 56px; padding-top: 32px; }
+  .wrap { grid-template-columns: minmax(0, 860px); gap: 56px; padding-top: 32px; }
 }
 @media (max-width: 1023px) {
   :root { --bar-h: 54px; }
@@ -388,6 +398,8 @@ mark { background: rgba(255, 235, 59, .6); color: inherit; }
   .article h2 { font-size: 1.3em; }
   .article h3 { font-size: 1.15em; }
   .article th, .article td { padding: .4em; font-size: .8em; min-width: 3.5em; }   /* tables in small print, so more columns fit */
+  .article table.operators { font-size: 1em; }   /* its cells are already in small print here */
+  .article table.operators th, .article table.operators td { padding: .4em; }
   .toc { width: 100%; }
   .article ul.side, .article ul.side:has(> li:first-child:nth-last-child(2)) { grid-template-columns: minmax(0, 1fr); }
   .article dl.pilot > dt, .article dl.tower > dt { width: 60px; font-size: 11px; }

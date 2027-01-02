@@ -47,11 +47,43 @@
     }
   });
 
-  /* Wide tables scroll sideways inside their own box */
+  /* Wide tables scroll sideways inside their own box. The operator and spot tables
+     (marked by _plugins/operators.rb and _plugins/table_filter.rb) get a field above
+     them that takes keywords and leaves the rows that have them all. */
+  function plain(text) {
+    text = text.toLowerCase();
+    return text.normalize ? text.normalize("NFKC") : text;   // full-width letters and digits match plain ones
+  }
   $$("[data-toc-root] table").forEach(function (table) {
     var box = el("div", "table-scroll");
     table.parentNode.insertBefore(box, table);
     box.appendChild(table);
+
+    if (!table.classList.contains("operators") && !(table.closest && table.closest(".filter-rows"))) { return; }
+    var rows = $$("tbody > tr", table);
+    if (!rows.length || $("[rowspan]", table)) { return; }   // cells that span rows cannot lose a row
+    var input = el("input", "table-filter");
+    input.type = "search";
+    input.placeholder = strings.filter;
+    input.setAttribute("aria-label", strings.filter);
+    var none = el("p", "table-filter-none", strings.filterNone);
+    none.setAttribute("role", "status");
+    none.hidden = true;
+    box.parentNode.insertBefore(input, box);
+    box.parentNode.insertBefore(none, box.nextSibling);
+    input.addEventListener("input", function () {
+      var words = plain(input.value).split(/\s+/).filter(Boolean);
+      var shown = 0;
+      rows.forEach(function (row) {
+        var text = plain(row.textContent);
+        var hit = words.every(function (word) { return text.indexOf(word) !== -1; });
+        row.hidden = !hit;
+        if (hit) { shown += 1; }
+        // every second row that is left is grey, as in the whole table
+        row.style.background = words.length && hit ? (shown % 2 ? "#fff" : "#efefef") : "";
+      });
+      none.hidden = shown > 0;
+    });
   });
 
   /* Clips play like animated pictures; with "reduce motion" set they wait for the reader */

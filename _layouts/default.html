@@ -80,7 +80,7 @@
 <script>document.documentElement.className = "js";</script>
 <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}" defer></script>
 </head>
-<body data-toc="{{ t.toc | escape }}" data-toc-open="{{ t.toc_open | escape }}" data-toc-close="{{ t.toc_close | escape }}" data-copied="{{ t.copied | escape }}" data-close="{{ t.close | escape }}">
+<body data-toc="{{ t.toc | escape }}" data-toc-open="{{ t.toc_open | escape }}" data-toc-close="{{ t.toc_close | escape }}" data-copied="{{ t.copied | escape }}" data-close="{{ t.close | escape }}" data-filter="{{ t.table_filter | escape }}" data-filter-none="{{ t.table_filter_none | escape }}">
 <a class="skip" href="#main">{{ t.skip }}</a>
 {%- if site.preview %}
 <p class="preview-note">{{ site.preview | escape }} - not the published site</p>
