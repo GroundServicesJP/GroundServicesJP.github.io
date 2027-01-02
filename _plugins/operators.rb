@@ -20,8 +20,8 @@
 #     with a heading above each when the airport has more than one;
 #   - one airline per row; airlines marked "on_page": false are left out;
 #   - in an operator cell the name of the logo as the name file writes it, and under
-#     it in small grey print the company that really does the work at this airport
-#     (irl_companies), when the file names one;
+#     it in small grey print the company that really does the work for that airline,
+#     when its entry names one (irl_ground_handling, irl_catering, irl_refueling);
 #   - an empty cell for an operator that is not known (null);
 #   - in the last column whether the airline flies here: "operation" is regular (also
 #     when it is left out; the cell stays empty), seasonal, temporary, charter or
@@ -192,8 +192,9 @@ module Gsjp
           unless value.nil? || value.is_a?(String)
             raise Error, "#{airport[:file]}: #{block} #{airline} #{kind} must be a code or null"
           end
-          changed = fresh || (before.is_a?(Hash) && [value, irl(data, kind, value)] != [before[kind], irl(first, kind, before[kind])])
-          cells << mark(value.nil? ? "" : operator(data, kind, value), changed)
+          company = irl(data, entry, kind)
+          changed = fresh || (before.is_a?(Hash) && [value, company] != [before[kind], irl(first, before, kind)])
+          cells << mark(value.nil? ? "" : operator(kind, value, company), changed)
         end
         flies = entry["operation"] || OPERATION.first
         unless OPERATION.include?(flies)
@@ -219,22 +220,28 @@ module Gsjp
       name.empty? ? icao : name
     end
 
-    # the company that really does the work at this airport, if the file names one
-    def irl(data, kind, code)
-      return nil unless data && code.is_a?(String)
+    # The company that really does the work for this airline: "irl_<kind>" in its entry.
+    # Files written before that field existed name it once for each code, in
+    # "irl_companies" of the file; that is still read, so red text can compare with a
+    # file's first version.
+    def irl(data, entry, kind)
+      own = entry["irl_#{kind}"]
+      return own if own.is_a?(String) && !own.empty?
 
+      code = entry[kind]
       companies = data.dig("irl_companies", kind)
-      companies.is_a?(Hash) ? companies.find { |key, _| key.casecmp?(code) }&.last : nil
+      return nil unless code.is_a?(String) && companies.is_a?(Hash)
+
+      companies.find { |key, _| key.casecmp?(code) }&.last
     end
 
     # the logo's name as the name file writes it ("AAS (Asahi Airport Service)"), or the
-    # code when the file has no name for it
-    def operator(data, kind, code)
+    # code when the file has no name for it; under it the company that does the work
+    def operator(kind, code, company)
       names = @state[:operator_names][kind]
       name = (names.is_a?(Hash) ? names.dig(code.upcase, "name") : nil).to_s
       name = code if name.empty?
-      under = irl(data, kind, code).to_s
-      under.empty? ? h(name) : "#{h(name)}<span class=\"irl\">#{h(under)}</span>"
+      company.to_s.empty? ? h(name) : "#{h(name)}<span class=\"irl\">#{h(company)}</span>"
     end
 
     class Tag < Liquid::Tag
