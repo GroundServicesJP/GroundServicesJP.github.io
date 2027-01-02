@@ -200,6 +200,8 @@ html:not(.js) .article table { display: block; overflow-x: auto; }
 .article table.operators th, .article table.operators td { padding: 7px 9px; }
 .article td .irl { display: block; font-size: .8em; line-height: 1.4; color: #6b6b6b; }
 .article td span.red .irl { color: inherit; }
+.article td .option { display: block; }   /* several operators for one airline: a line each */
+.article td .option + .option { margin-top: .35em; }
 .article p.table-updated { margin: 0 0 .3em; font-size: .75em; text-align: right; color: var(--muted); }
 .article table.center td { text-align: center; }
 .article table.fixed { table-layout: fixed; width: 100%; min-width: 480px; }
